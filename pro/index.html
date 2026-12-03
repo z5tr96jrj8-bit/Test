@@ -1659,6 +1659,73 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 #event-grid button.pb:not([style*="border"]), #event-grid .pad-grp.filled:not([style*="border"]) { border: 1px solid rgba(255,255,255,.22); }
 #view-match.at #event-grid.at-fill { flex: 1 1 0 !important; height: 0; align-content: start !important; }
 
+
+/* ===== Beta : style légèrement arrondi + choix d'équipe + accueil d'équipe ===== */
+#view-home::before { display: none !important; content: none !important; }
+#view-home:has(#home-teams:not([hidden])), #view-home:has(#home-acc:not([hidden])) { background: #252525 !important; }
+.eq-screen { min-height: 100vh; background: #252525; color: #E8E8E8; font: 13px/1.35 'Open Sans', -apple-system, Arial, sans-serif; padding-bottom: 12px; }
+.eq-screen[hidden] { display: none !important; }
+.eq-screen .sp { flex: 1; }
+.eq-bar { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2D2D2D; border-bottom: 1px solid #1A1A1A; position: sticky; top: 0; z-index: 3; }
+.eq-brand { font-weight: 700; letter-spacing: .08em; font-size: 13px; margin-right: 6px; }
+.eq-b { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: #3F3F3F; color: #F1F1F1; font: 600 13px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+.eq-b.w { background: #E9E9E9; color: #111; }
+.eq-combo { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; border-radius: 6px; background: #1A1A1A; color: #F1F1F1; font: 700 14px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; max-width: 320px; }
+.eq-combo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eq-chev { color: #9A9A9A; }
+.eq-pn { margin: 8px 8px 0; background: #333; border: 1px solid #2A2A2A; border-radius: 8px; overflow: hidden; }
+.eq-dh { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #383838; border-bottom: 1px solid #2A2A2A; font-weight: 600; font-size: 13.5px; }
+.eq-dh small { font-weight: 400; color: #ABABAB; font-size: 12px; }
+.eq-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; align-items: center; }
+.eq-in { height: 38px; flex: 1 1 240px; min-width: 0; border: 1px solid #2A2A2A; border-radius: 6px; background: #1E1E1E; color: #F1F1F1; padding: 0 12px; font: 16px 'Open Sans', -apple-system, Arial, sans-serif; }
+.eq-chip { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: #454545; color: #E6E6E6; font: 13px 'Open Sans', -apple-system, Arial, sans-serif; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+.eq-chip.on { background: #E9E9E9; color: #111; font-weight: 600; }
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; padding: 8px; }
+.eq-card { background: #333; border: 1px solid #2A2A2A; border-radius: 8px; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px 10px; cursor: pointer; text-align: center; }
+.eq-card.on { box-shadow: inset 0 0 0 2px #E9E9E9; }
+.eq-card.add { border: 1px dashed #555; background: #2B2B2B; }
+.eq-card:active { background: #3A3A3A; }
+.eq-plus { font-size: 34px; line-height: 1; color: #CFCFCF; }
+.eq-nm { font-size: 15px; font-weight: 700; }
+.eq-sub { color: #ABABAB; font-size: 12px; }
+.eq-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.eq-logo { object-fit: contain; display: block; flex: none; }
+.eq-crest { display: inline-block; flex: none; }
+.eq-strip { display: flex; gap: 10px; padding: 12px 14px 14px; overflow-x: auto; scrollbar-width: none; }
+.eq-m { width: 240px; flex: none; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+.eq-th { height: 135px; border-radius: 6px; background: #2A2A2A center/cover no-repeat; position: relative; overflow: hidden; }
+.eq-th.none { display: grid; place-items: center; color: #8F8F8F; font-weight: 700; font-size: 13px; padding: 10px; text-align: center; background: linear-gradient(135deg, #3A3A3A, #262626); }
+.eq-pr { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #1E1E1E; }
+.eq-pr b { display: block; height: 100%; background: #E9E9E9; }
+.eq-mt { font-weight: 600; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-ov { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; }
+.eq-dlg { margin: 0; width: min(600px, 100%); box-shadow: 0 20px 60px rgba(0,0,0,.6); color: #E8E8E8; font: 13px/1.35 'Open Sans', -apple-system, Arial, sans-serif; }
+.eq-x { margin-left: auto; width: 36px; height: 32px; border: 0; background: transparent; color: #CFCFCF; font-size: 16px; cursor: pointer; border-radius: 6px; }
+.eq-dbody { display: flex; gap: 16px; padding: 16px; flex-wrap: wrap; }
+.eq-dside { width: 170px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.eq-drop { width: 160px; height: 160px; border: 1.5px dashed #6A6A6A; border-radius: 8px; background: #2B2B2B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 10px; cursor: pointer; }
+.eq-drop img { max-width: 110px; max-height: 110px; object-fit: contain; }
+.eq-form { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.eq-f { display: flex; flex-direction: column; gap: 4px; }
+.eq-col { width: 44px; height: 34px; border: 1px solid #2A2A2A; border-radius: 6px; background: #1E1E1E; padding: 2px; }
+.eq-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid #2A2A2A; flex-wrap: wrap; }
+@media (max-width: 600px) { .eq-bar { overflow-x: auto; } .eq-m { width: 200px; } .eq-th { height: 112px; } }
+
+/* Arrondi léger des panneaux de la page de match (le panel de codage lui-même ne change pas) */
+#view-match.at .board { gap: 6px !important; padding: 6px !important; }
+#view-match.at .events, #view-match.at .videobox, #view-match.at .timeline, #view-match.at .board > .bottom { border-radius: 8px !important; border-color: #2A2A2A !important; overflow: hidden; }
+#view-match.at .videobox { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+#view-match.at .clockbar { border-radius: 0 0 8px 8px !important; border-color: #2A2A2A !important; margin-top: -6px !important; }
+#view-match.at .at-dh { background: #383838; border-bottom-color: #2A2A2A; }
+#view-match.at .at-seek { border-radius: 6px; }
+.at-tbtn, .at-b3, .at-combo, .at-seg button, .at-mode, .at-mode button, .at-del, .at-pick { border-radius: 6px !important; }
+#view-match.at .at-seg { border-radius: 6px; }
+#panel-host > .events > #event-grid, #panel-host > .events > .at-dh, #panel-host > .events > #pad-props-empty, #panel-host .pad-props { border-radius: 8px; }
+.eq-f .eq-in { flex: none; width: 100%; }
+
+.eq-title { font-weight: 700; font-size: 16px; margin-left: 6px; }
+#home-projects .home-back { }
+
 </style>
 </head>
 <body>
@@ -5411,6 +5478,285 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
   atApplyLay(); atSetTab("codes");
   window.addEventListener("resize", function () { atFit(); var m = cur(); if (m && !$("view-match").hidden) renderTimeline(m); });
   if (cur() && !$("view-match").hidden) renderMatch();
+
+
+  /* =====================================================================
+     Beta : choix de l'équipe (avec logo) puis accueil de l'équipe
+     ===================================================================== */
+  var EQ_THUMB_KEY = "rl-thumbs.v1";
+  var eqSel = null; try { eqSel = localStorage.getItem("rl-team-sel") || null; } catch (e) {}
+  function eqNorm(n) { return String(n || "").trim().toLowerCase(); }
+  function eqDoc() {
+    var d = matches.teams;
+    if (!d || d.deleted || typeof d.items !== "object" || !d.items) d = { id: "teams", kind: "teams", items: {}, updatedAt: 0 };
+    return d;
+  }
+  function eqSave(d) { d.updatedAt = Date.now(); matches.teams = d; saveLocal(); markDirty("teams"); }
+  function eqThumbs() { try { return JSON.parse(localStorage.getItem(EQ_THUMB_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function eqThumbSet(id, url) { var t = eqThumbs(); t[id] = url; try { localStorage.setItem(EQ_THUMB_KEY, JSON.stringify(t)); } catch (e) {} }
+  function eqHue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  /* Liste des équipes : celles des matchs + celles ajoutées à la main */
+  function eqList() {
+    var d = eqDoc(), map = {};
+    liveMatches().forEach(function (m) {
+      [m.home, m.away].forEach(function (n) {
+        var k = eqNorm(n); if (!k) return;
+        if (!map[k]) map[k] = { key: k, name: String(n).trim(), n: 0, last: 0, comps: {} };
+        map[k].n++; map[k].last = Math.max(map[k].last, m.updatedAt || m.createdAt || 0);
+        if (m.comp) map[k].comps[m.comp] = 1;
+      });
+    });
+    Object.keys(d.items).forEach(function (k) {
+      var it = d.items[k]; if (!it || it.deleted) return;
+      if (!map[k]) map[k] = { key: k, name: it.name, n: 0, last: 0, comps: {} };
+    });
+    return Object.keys(map).map(function (k) {
+      var t = map[k], it = d.items[k] || {};
+      t.name = it.name || t.name; t.short = it.short || ""; t.logo = it.logo || ""; t.role = it.role || "";
+      t.comp = it.comp || Object.keys(t.comps)[0] || "";
+      var h = eqHue(k); t.c1 = it.c1 || "hsl(" + h + ",45%,42%)"; t.c2 = it.c2 || "#2A2A2A";
+      return t;
+    }).sort(function (a, b) { return (b.role === "mine") - (a.role === "mine") || b.last - a.last || a.name.localeCompare(b.name); });
+  }
+  function eqCrest(t, size) {
+    if (t.logo) { var im = el("img", "eq-logo"); im.src = t.logo; im.alt = ""; im.style.width = im.style.height = size + "px"; return im; }
+    var s = el("span", "eq-crest"); s.style.width = size + "px"; s.style.height = Math.round(size * 1.15) + "px";
+    s.innerHTML = '<svg viewBox="0 0 40 46" width="100%" height="100%"><path d="M20 2 L37 8 V24 C37 35 29 42 20 44 C11 42 3 35 3 24 V8 Z" fill="' + t.c1 + '" stroke="#E9E9E9" stroke-width="1.5"/><path d="M20 2 L37 8 V24 C37 35 29 42 20 44 Z" fill="' + t.c2 + '"/></svg>';
+    return s;
+  }
+  function eqMatchesOf(key) { return liveMatches().filter(function (m) { return eqNorm(m.home) === key || eqNorm(m.away) === key; }); }
+
+  /* ---------- écrans ---------- */
+  var eqTeams = el("div", "eq-screen"); eqTeams.id = "home-teams";
+  var eqAcc = el("div", "eq-screen"); eqAcc.id = "home-acc";
+  $("view-home").insertBefore(eqAcc, $("home-menu")); $("view-home").insertBefore(eqTeams, eqAcc);
+  var eqFilter = "all", eqQuery = "";
+
+  function eqBar(inner) { var b = el("div", "eq-bar"); b.innerHTML = inner; return b; }
+  function renderTeams() {
+    eqTeams.textContent = "";
+    var bar = eqBar("");
+    var bHome = el("button", "eq-b", "‹ Accueil"); bHome.type = "button"; bHome.onclick = function () { showHome("menu"); };
+    bar.appendChild(bHome); bar.appendChild(el("span", "eq-title", "Mes projets")); bar.appendChild(el("span", "sp"));
+    var bList = el("button", "eq-b", "Liste des matchs"); bList.type = "button"; bList.onclick = function () { showHome("projects"); };
+    var bNew = el("button", "eq-b w", "+ Nouveau match"); bNew.type = "button"; bNew.onclick = function () { showHome("new"); };
+    bar.appendChild(bList); bar.appendChild(bNew);
+    eqTeams.appendChild(bar);
+    var all = eqList();
+    var head = el("div", "eq-pn");
+    head.innerHTML = '<div class="eq-dh">Choisis une équipe<span class="sp"></span><small>' + all.length + (all.length > 1 ? " équipes · " : " équipe · ") + liveMatches().length + " matchs</small></div>";
+    var tools = el("div", "eq-tools");
+    var q = el("input", "eq-in"); q.placeholder = "Rechercher une équipe…"; q.value = eqQuery;
+    q.oninput = function () { eqQuery = q.value; drawGrid(); };
+    tools.appendChild(q);
+    [["all", "Toutes"], ["mine", "Mon équipe"], ["opp", "Adversaires"]].forEach(function (f) {
+      var c = el("button", "eq-chip" + (eqFilter === f[0] ? " on" : ""), f[1]); c.type = "button";
+      c.onclick = function () { eqFilter = f[0]; renderTeams(); };
+      tools.appendChild(c);
+    });
+    head.appendChild(tools); eqTeams.appendChild(head);
+    var grid = el("div", "eq-grid"); eqTeams.appendChild(grid);
+    function drawGrid() {
+      grid.textContent = "";
+      all.filter(function (t) {
+        if (eqFilter === "mine" && t.role !== "mine") return false;
+        if (eqFilter === "opp" && t.role === "mine") return false;
+        return !eqQuery || t.name.toLowerCase().indexOf(eqQuery.toLowerCase()) >= 0;
+      }).forEach(function (t) {
+        var c = el("div", "eq-card" + (t.key === eqSel ? " on" : "")); c.tabIndex = 0; c.setAttribute("role", "button");
+        c.appendChild(eqCrest(t, 64));
+        c.appendChild(el("b", "eq-nm", t.name));
+        c.appendChild(el("span", "eq-sub", [t.comp, t.role === "mine" ? "mon équipe" : t.role === "opp" ? "adversaire" : ""].filter(Boolean).join(" · ") || " "));
+        var r = el("div", "eq-row");
+        r.appendChild(el("span", "eq-chip", t.n + (t.n > 1 ? " matchs" : " match")));
+        var lg = el("button", "eq-chip", "Logo"); lg.type = "button"; lg.onclick = function (e) { e.stopPropagation(); eqEdit(t); };
+        r.appendChild(lg); c.appendChild(r);
+        c.onclick = function () { eqSel = t.key; try { localStorage.setItem("rl-team-sel", eqSel); } catch (e) {} showHome("acc"); window.scrollTo(0, 0); };
+        grid.appendChild(c);
+      });
+      var add = el("div", "eq-card add"); add.setAttribute("role", "button"); add.tabIndex = 0;
+      add.innerHTML = '<span class="eq-plus">+</span><b class="eq-nm">Ajouter une équipe</b><span class="eq-sub">Nom, couleurs, logo</span>';
+      add.onclick = function () { eqEdit(null); };
+      grid.appendChild(add);
+    }
+    drawGrid();
+  }
+
+  function eqThumbNode(m) {
+    var th = el("div", "eq-th"), url = eqThumbs()[m.id];
+    if (url) th.style.backgroundImage = "url(" + url + ")";
+    else { th.classList.add("none"); th.textContent = (m.home || "") + " – " + (m.away || ""); }
+    return th;
+  }
+  function eqCardM(m, sub, pct) {
+    var c = el("div", "eq-m"); c.tabIndex = 0; c.setAttribute("role", "button");
+    var th = eqThumbNode(m);
+    if (pct != null) { var p = el("i", "eq-pr"); var b = el("b"); b.style.width = pct + "%"; p.appendChild(b); th.appendChild(p); }
+    c.appendChild(th);
+    c.appendChild(el("span", "eq-mt", m.home + " – " + m.away));
+    c.appendChild(el("span", "eq-sub", sub));
+    c.onclick = function () { openMatch(m.id); };
+    return c;
+  }
+  function eqRow(title, nodes, empty) {
+    var p = el("div", "eq-pn"); p.innerHTML = '<div class="eq-dh">' + title + "</div>";
+    var r = el("div", "eq-strip");
+    if (!nodes.length) r.appendChild(el("span", "eq-sub", empty));
+    nodes.forEach(function (n) { r.appendChild(n); });
+    p.appendChild(r); return p;
+  }
+  function renderAcc() {
+    eqAcc.textContent = "";
+    var t = eqList().filter(function (x) { return x.key === eqSel; })[0];
+    if (!t) { homeScreen = "teams"; eqAcc.hidden = true; eqTeams.hidden = false; renderTeams(); return; }
+    var bar = eqBar("");
+    var bBk = el("button", "eq-b", "‹ Mes projets"); bBk.type = "button"; bBk.onclick = function () { showHome("teams"); }; bar.appendChild(bBk);
+    var sw = el("button", "eq-combo"); sw.type = "button"; sw.appendChild(eqCrest(t, 18)); sw.appendChild(el("b", "", t.name)); sw.appendChild(el("span", "eq-chev", "▾"));
+    sw.title = "Changer d'équipe"; sw.onclick = function () { showHome("teams"); };
+    bar.appendChild(sw);
+    var sp = el("span", "sp"); bar.appendChild(sp);
+    var bPan = el("button", "eq-b", "Modifier le panel"); bPan.type = "button"; bPan.onclick = openPanelEditor;
+    var bPj = { }; var bNew = el("button", "eq-b w", "+ Nouveau match"); bNew.type = "button"; bNew.onclick = function () { showHome("new"); };
+    bar.appendChild(bPan); bar.appendChild(bNew);
+    eqAcc.appendChild(bar);
+    var ms = eqMatchesOf(t.key);
+    var recent = ms.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); }).slice(0, 4);
+    eqAcc.appendChild(eqRow("Continuer", recent.map(function (m) {
+      var pct = null, pos = m.video && m.video.pos, dur = vsMeta[m.id] && vsMeta[m.id].dur;
+      if (pos && dur) pct = Math.min(100, Math.round(pos / dur * 100));
+      return eqCardM(m, m.tags.length + (m.tags.length > 1 ? " tags" : " tag") + (m.comp ? " · " + m.comp : ""), pct);
+    }), "Aucun match pour cette équipe. Touche « + Nouveau match »."));
+    var pjs = projects().filter(function (p) { return (p.matchIds || []).some(function (id) { return ms.some(function (m) { return m.id === id; }); }); });
+    if (pjs.length) eqAcc.appendChild(eqRow("Projets", pjs.map(function (p) {
+      var c = el("div", "eq-m"); c.tabIndex = 0; c.setAttribute("role", "button");
+      var first = matches[(p.matchIds || [])[0]];
+      c.appendChild(first ? eqThumbNode(first) : el("div", "eq-th none"));
+      c.appendChild(el("span", "eq-mt", p.name));
+      c.appendChild(el("span", "eq-sub", (p.matchIds || []).length + " matchs"));
+      c.onclick = function () { showHome("projects"); };
+      return c;
+    }), ""));
+    eqAcc.appendChild(eqRow("Tous les matchs", ms.map(function (m) {
+      var d = [m.date ? m.date.split("-").reverse().join("/") : "", m.comp, m.tags.length + " tags"].filter(Boolean).join(" · ");
+      return eqCardM(m, d, null);
+    }), "—"));
+  }
+
+  /* ---------- fenêtre « Modifier l'équipe » ---------- */
+  function eqColors(img) {
+    var c = document.createElement("canvas"), n = 48; c.width = c.height = n;
+    var x = c.getContext("2d"); x.drawImage(img, 0, 0, n, n);
+    var px; try { px = x.getImageData(0, 0, n, n).data; } catch (e) { return null; }
+    var cnt = {};
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;
+      var r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 235 && mn > 225) continue;
+      var k = (r >> 4) + "," + (g >> 4) + "," + (b >> 4); cnt[k] = (cnt[k] || 0) + 1;
+    }
+    var ks = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+    function hex(k) { return "#" + k.split(",").map(function (v) { var h = (v * 16 + 8).toString(16); return h.length < 2 ? "0" + h : h; }).join(""); }
+    function dist(a, b) { var p = a.split(","), q = b.split(","); return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]); }
+    if (!ks.length) return null;
+    var c1 = ks[0], c2 = ks.filter(function (k) { return dist(k, c1) > 6; })[0] || "1,1,1";
+    return [hex(c1), hex(c2)];
+  }
+  function eqEdit(t) {
+    var d = eqDoc(), isNew = !t, it = t ? Object.assign({}, d.items[t.key] || {}) : {};
+    if (t) { it.name = it.name || t.name; it.comp = it.comp || t.comp; it.c1 = it.c1 || t.c1; it.c2 = it.c2 || t.c2; }
+    var ov = el("div", "eq-ov"), box = el("div", "eq-pn eq-dlg");
+    box.innerHTML = '<div class="eq-dh">' + (isNew ? "Ajouter une équipe" : "Modifier l'équipe") + '<span class="sp"></span></div>';
+    var x = el("button", "eq-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Fermer"); box.firstChild.appendChild(x);
+    var body = el("div", "eq-dbody");
+    var drop = el("label", "eq-drop"); var fi = el("input"); fi.type = "file"; fi.accept = "image/png,image/jpeg,image/svg+xml,image/webp"; fi.className = "file-input";
+    function drawDrop() {
+      drop.textContent = ""; drop.appendChild(fi);
+      if (it.logo) { var im = el("img"); im.src = it.logo; im.alt = "Logo"; drop.appendChild(im); drop.appendChild(el("span", "eq-sub", "Toucher pour changer")); }
+      else { drop.appendChild(el("b", "", "Importer le logo")); drop.appendChild(el("span", "eq-sub", "PNG, JPG ou SVG · fond transparent conseillé")); }
+    }
+    function loadFile(f) {
+      if (!f || !/^image\//.test(f.type)) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var s = 160, k = Math.min(1, s / Math.max(img.width || s, img.height || s));
+          var w = Math.max(1, Math.round((img.width || s) * k)), h = Math.max(1, Math.round((img.height || s) * k));
+          var c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+          it.logo = c.toDataURL("image/png");
+          var cols = eqColors(img); if (cols) { it.c1 = cols[0]; it.c2 = cols[1]; c1.value = cols[0]; c2.value = cols[1]; }
+          drawDrop();
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    }
+    fi.onchange = function () { loadFile(fi.files[0]); };
+    drop.addEventListener("dragover", function (e) { e.preventDefault(); });
+    drop.addEventListener("drop", function (e) { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+    drawDrop();
+    var side = el("div", "eq-dside"); side.appendChild(drop);
+    if (it.logo) { var rm = el("button", "eq-chip", "Retirer le logo"); rm.type = "button"; rm.onclick = function () { it.logo = ""; drawDrop(); }; side.appendChild(rm); }
+    body.appendChild(side);
+    var form = el("div", "eq-form");
+    function field(lab, val, ph) { var w = el("label", "eq-f"); w.appendChild(el("span", "eq-sub", lab)); var i = el("input", "eq-in"); i.value = val || ""; i.placeholder = ph || ""; i.maxLength = 40; w.appendChild(i); form.appendChild(w); return i; }
+    var fn = field("Nom", it.name, "ex. Stade Rennais"), fs = field("Nom court (timeline, rapports)", it.short, "ex. REN"), fc = field("Compétition", it.comp, "ex. Ligue 1");
+    fs.maxLength = 5;
+    var cw = el("div", "eq-f"); cw.appendChild(el("span", "eq-sub", "Couleurs (reprises du logo)"));
+    var cr = el("div", "eq-row"); var c1 = el("input"); c1.type = "color"; c1.value = /^#/.test(it.c1 || "") ? it.c1 : "#d62f2f"; var c2 = el("input"); c2.type = "color"; c2.value = /^#/.test(it.c2 || "") ? it.c2 : "#222222";
+    c1.className = c2.className = "eq-col"; cr.appendChild(c1); cr.appendChild(c2); cw.appendChild(cr); form.appendChild(cw);
+    var rw = el("div", "eq-row"); rw.appendChild(el("span", "eq-sub", "Rôle"));
+    var role = it.role || "";
+    [["mine", "Mon équipe"], ["opp", "Adversaire"]].forEach(function (r) {
+      var b = el("button", "eq-chip" + (role === r[0] ? " on" : ""), r[1]); b.type = "button";
+      b.onclick = function () { role = role === r[0] ? "" : r[0]; [].forEach.call(rw.querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b && role === r[0]); }); };
+      rw.appendChild(b);
+    });
+    form.appendChild(rw); body.appendChild(form); box.appendChild(body);
+    var ft = el("div", "eq-foot"); ft.appendChild(el("span", "eq-sub", "Le logo s'affiche sur les cartes et l'accueil de l'équipe."));
+    ft.appendChild(el("span", "sp"));
+    var bc = el("button", "eq-b", "Annuler"); bc.type = "button"; var bs = el("button", "eq-b w", "Enregistrer"); bs.type = "button";
+    ft.appendChild(bc); ft.appendChild(bs); box.appendChild(ft);
+    ov.appendChild(box); document.body.appendChild(ov); fn.focus();
+    function close() { ov.remove(); }
+    x.onclick = bc.onclick = close; ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    bs.onclick = function () {
+      var name = fn.value.trim(); if (!name) { fn.focus(); return; }
+      var key = t ? t.key : eqNorm(name);
+      var d2 = eqDoc();
+      d2.items[key] = { name: name, short: fs.value.trim().toUpperCase(), comp: fc.value.trim(), c1: c1.value, c2: c2.value, role: role, logo: it.logo || "" };
+      eqSave(d2); close(); showHome(homeScreen);
+      showToast("Équipe enregistrée", false);
+    };
+  }
+
+  /* ---------- vignettes des matchs (image de la vidéo, gardée sur l'appareil) ---------- */
+  function eqGrab() {
+    var m = cur(); if (!m || !videoReady || !vid.videoWidth) return;
+    try { var c = document.createElement("canvas"); c.width = 320; c.height = 180; c.getContext("2d").drawImage(vid, 0, 0, 320, 180); eqThumbSet(m.id, c.toDataURL("image/jpeg", 0.62)); } catch (e) {}
+  }
+  vid.addEventListener("seeked", function () { var m = cur(); if (m && !eqThumbs()[m.id]) setTimeout(eqGrab, 200); });
+  vid.addEventListener("playing", function () { var m = cur(); if (m && !eqThumbs()[m.id]) setTimeout(eqGrab, 600); });
+
+  /* ---------- navigation : « Mes projets » ouvre le choix de l'équipe ---------- */
+  var eqShowHome = showHome;
+  showHome = function (screen) {
+    if (!$("view-match").hidden && cur()) eqGrab();
+    eqShowHome(screen);
+    eqTeams.hidden = homeScreen !== "teams"; eqAcc.hidden = homeScreen !== "acc";
+    if (homeScreen === "teams") renderTeams();
+    if (homeScreen === "acc") renderAcc();
+    if (screen === "new" && eqSel) { var t = eqList().filter(function (x) { return x.key === eqSel; })[0]; if (t && !$("f-home").value) $("f-home").value = t.name; }
+  };
+  function eqTake(id, fn) { $(id).addEventListener("click", function (e) { e.stopImmediatePropagation(); e.preventDefault(); fn(); }, true); }
+  eqTake("go-projects", function () { showHome("teams"); });
+  eqTake("btn-back", function () {
+    var m0 = cur();
+    if (m0) { var d0 = eqDoc().items, kh = eqNorm(m0.home), ka = eqNorm(m0.away);
+      eqSel = (d0[ka] && d0[ka].role === "mine" && !(d0[kh] && d0[kh].role === "mine")) ? ka : (eqSel === ka ? ka : kh);
+      try { localStorage.setItem("rl-team-sel", eqSel); } catch (e) {} }
+    showHome("acc");
+  });
 
 })();
 </script>
