@@ -5529,7 +5529,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
   /* ---------- écrans ---------- */
   var eqTeams = el("div", "eq-screen"); eqTeams.id = "home-teams";
   var eqAcc = el("div", "eq-screen"); eqAcc.id = "home-acc";
-  $("view-home").insertBefore(eqAcc, $("home-menu")); $("view-home").insertBefore(eqTeams, eqAcc);
+  $("view-home").insertBefore(eqAcc, $("home-menu")); $("view-home").insertBefore(eqTeams, eqAcc); eqTeams.hidden = true; eqAcc.hidden = true; /* cachés au départ : sinon écran gris vide à l'ouverture */
   var eqFilter = "all", eqQuery = "";
 
   function eqBar(inner) { var b = el("div", "eq-bar"); b.innerHTML = inner; return b; }
