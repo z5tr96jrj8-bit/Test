@@ -1724,6 +1724,19 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 .eq-f .eq-in { flex: none; width: 100%; }
 
 .eq-title { font-weight: 700; font-size: 16px; margin-left: 6px; }
+/* Mes projets : bandeau de menus + barre d'outils comme la maquette validée */
+.eq-screen .at-menu { position: sticky; top: 0; z-index: 4; }
+.eq-screen .at-menu + .eq-bar { top: 26px; }
+.eq-bar .eq-brand { color: #F2F2F2; }
+.eq-b.g { background: transparent; color: #E6E6E6; display: inline-flex; align-items: center; gap: 7px; }
+.eq-b.g svg, .eq-chip svg { flex: none; }
+.eq-b.g.s { background: #3F3F3F; }
+.eq-chip svg { margin-right: 6px; }
+.eq-sw { position: relative; flex: 1 1 240px; min-width: 0; display: flex; }
+.eq-sw svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9A9A9A; pointer-events: none; }
+.eq-sw .eq-in { flex: 1 1 auto; padding-left: 36px; }
+.eq-bar .eq-brand { white-space: nowrap; }
+@media (max-width: 600px) { .eq-b.g span, .eq-bar .eq-brand { display: none; } .eq-screen .at-menu { overflow-x: auto; scrollbar-width: none; } .eq-screen .at-menu .r { display: none; } }
 #home-projects .home-back { }
 
 </style>
@@ -5535,12 +5548,31 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
   function eqBar(inner) { var b = el("div", "eq-bar"); b.innerHTML = inner; return b; }
   function renderTeams() {
     eqTeams.textContent = "";
+    /* Bandeau de menus blanc (même style que la page Codage) */
+    var mb = el("div", "at-menu");
+    var EQ_MENUS = [
+      ["Fichier", [["Accueil", function () { showHome("menu"); }], ["Nouveau match", function () { showHome("new"); }], ["Liste des matchs", function () { showHome("projects"); }], ["Ajouter une équipe", function () { eqEdit(null); }]]],
+      ["Édition", [["Rechercher une équipe", function () { var i = eqTeams.querySelector(".eq-in"); if (i) i.focus(); }]]],
+      ["Affichage", [["Toutes les équipes", function () { eqFilter = "all"; renderTeams(); }], ["Mon équipe", function () { eqFilter = "mine"; renderTeams(); }], ["Adversaires", function () { eqFilter = "opp"; renderTeams(); }]]],
+      ["Match", [["Nouveau match", function () { showHome("new"); }], ["Liste des matchs", function () { showHome("projects"); }]]],
+      ["Codes", [["Modifier le panel", function () { $("go-panel").click(); }]]],
+      ["Clips", [["Ouvre un match pour voir ses clips", function () { showHome("projects"); }]]],
+      ["Outils", [["Connexion et synchronisation", function () { $("btn-sync").click(); }]]],
+      ["Aide", [["Toucher une équipe : ouvrir son accueil", function () {}], ["Bouton Logo : changer le logo et les couleurs", function () {}]]]
+    ];
+    EQ_MENUS.forEach(function (mn) { var b = atBtn("", mn[0], null, function () { atPop(b, mn[1]); }); b.dataset.mmenu = "1"; mb.appendChild(b); });
+    mb.appendChild(atSpan("r", "RL Analysis"));
+    eqTeams.appendChild(mb);
+    /* Barre d'outils */
     var bar = eqBar("");
     var bHome = el("button", "eq-b", "‹ Accueil"); bHome.type = "button"; bHome.onclick = function () { showHome("menu"); };
-    bar.appendChild(bHome); bar.appendChild(el("span", "eq-title", "Mes projets")); bar.appendChild(el("span", "sp"));
+    bar.appendChild(bHome); bar.appendChild(el("span", "eq-brand", "RL ANALYSIS")); bar.appendChild(el("span", "sp"));
+    var EQ_LOUPE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg>';
+    var bFind = atBtn("eq-b g", EQ_LOUPE + "<span>Rechercher</span>", "Rechercher une équipe", function () { var i = eqTeams.querySelector(".eq-in"); if (i) { i.focus(); i.select(); } });
+    var bSet = atBtn("eq-b g s", atIc("gear", 16) + "<span>Réglages</span>", "Réglages", function () { $("btn-sync").click(); });
     var bList = el("button", "eq-b", "Liste des matchs"); bList.type = "button"; bList.onclick = function () { showHome("projects"); };
     var bNew = el("button", "eq-b w", "+ Nouveau match"); bNew.type = "button"; bNew.onclick = function () { showHome("new"); };
-    bar.appendChild(bList); bar.appendChild(bNew);
+    bar.appendChild(bFind); bar.appendChild(bSet); bar.appendChild(bList); bar.appendChild(bNew);
     eqTeams.appendChild(bar);
     var all = eqList();
     var head = el("div", "eq-pn");
@@ -5548,8 +5580,11 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
     var tools = el("div", "eq-tools");
     var q = el("input", "eq-in"); q.placeholder = "Rechercher une équipe…"; q.value = eqQuery;
     q.oninput = function () { eqQuery = q.value; drawGrid(); };
-    tools.appendChild(q);
-    [["all", "Toutes"], ["mine", "Mon équipe"], ["opp", "Adversaires"]].forEach(function (f) {
+    var sw = el("div", "eq-sw"); sw.innerHTML = EQ_LOUPE;
+    sw.appendChild(q); tools.appendChild(sw);
+    var comps = {}; all.forEach(function (t) { if (t.comp) comps[t.comp] = 1; });
+    if (eqFilter.indexOf("c:") === 0 && !comps[eqFilter.slice(2)]) eqFilter = "all";
+    [["all", "Toutes"], ["mine", "Mon équipe"], ["opp", "Adversaires"]].concat(Object.keys(comps).sort().map(function (c) { return ["c:" + c, c]; })).forEach(function (f) {
       var c = el("button", "eq-chip" + (eqFilter === f[0] ? " on" : ""), f[1]); c.type = "button";
       c.onclick = function () { eqFilter = f[0]; renderTeams(); };
       tools.appendChild(c);
@@ -5561,6 +5596,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
       all.filter(function (t) {
         if (eqFilter === "mine" && t.role !== "mine") return false;
         if (eqFilter === "opp" && t.role === "mine") return false;
+        if (eqFilter.indexOf("c:") === 0 && t.comp !== eqFilter.slice(2)) return false;
         return !eqQuery || t.name.toLowerCase().indexOf(eqQuery.toLowerCase()) >= 0;
       }).forEach(function (t) {
         var c = el("div", "eq-card" + (t.key === eqSel ? " on" : "")); c.tabIndex = 0; c.setAttribute("role", "button");
@@ -5569,7 +5605,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
         c.appendChild(el("span", "eq-sub", [t.comp, t.role === "mine" ? "mon équipe" : t.role === "opp" ? "adversaire" : ""].filter(Boolean).join(" · ") || " "));
         var r = el("div", "eq-row");
         r.appendChild(el("span", "eq-chip", t.n + (t.n > 1 ? " matchs" : " match")));
-        var lg = el("button", "eq-chip", "Logo"); lg.type = "button"; lg.onclick = function (e) { e.stopPropagation(); eqEdit(t); };
+        var lg = el("button", "eq-chip"); lg.type = "button"; lg.innerHTML = atIc("pencil", 13) + "Logo"; lg.onclick = function (e) { e.stopPropagation(); eqEdit(t); };
         r.appendChild(lg); c.appendChild(r);
         c.onclick = function () { eqSel = t.key; try { localStorage.setItem("rl-team-sel", eqSel); } catch (e) {} showHome("acc"); window.scrollTo(0, 0); };
         grid.appendChild(c);
