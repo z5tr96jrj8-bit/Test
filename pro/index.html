@@ -1684,6 +1684,8 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 .eq-card { background: #333; border: 1px solid #2A2A2A; border-radius: 8px; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px 10px; cursor: pointer; text-align: center; }
 .eq-card.on { box-shadow: inset 0 0 0 2px #E9E9E9; }
 .eq-card.add { border: 1px dashed #555; background: #2B2B2B; }
+.eq-draft { height: 20px; padding: 0 7px; border-radius: 4px; border: 1px solid #555; color: #BDBDBD; font: 600 11px 'Open Sans', -apple-system, Arial, sans-serif; display: inline-flex; align-items: center; letter-spacing: .02em; }
+.eq-demo { margin-left: auto; }
 .eq-card:active { background: #3A3A3A; }
 .eq-plus { font-size: 34px; line-height: 1; color: #CFCFCF; }
 .eq-nm { font-size: 15px; font-weight: 700; }
@@ -5588,7 +5590,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     });
     return Object.keys(map).map(function (k) {
       var t = map[k], it = d.items[k] || {};
-      t.name = it.name || t.name; t.short = it.short || ""; t.logo = it.logo || ""; t.role = it.role || "";
+      t.name = it.name || t.name; t.demo = !!it.demo; t.short = it.short || ""; t.logo = it.logo || ""; t.role = it.role || "";
       t.comp = it.comp || Object.keys(t.comps)[0] || "";
       var h = eqHue(k); t.c1 = it.c1 || "hsl(" + h + ",45%,42%)"; t.c2 = it.c2 || "#2A2A2A";
       return t;
@@ -5613,6 +5615,55 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   $("view-home").insertBefore(eqAcc, $("home-menu")); $("view-home").insertBefore(eqTeams, eqAcc); eqTeams.hidden = true; eqAcc.hidden = true; /* cachés au départ : sinon écran gris vide à l'ouverture */
   var eqFilter = "all", eqQuery = "";
 
+  /* Projets d'exemple (brouillons) : tout est marqué demo:true. « Retirer » n'enlève QUE ce qui porte demo:true. */
+  var EQ_DEMO = [
+    { name: "RL Academy U19", short: "RLA", comp: "U19 Régional", c1: "#2F5D8A", c2: "#E9E9E9", opp: ["FC Riverside", "Southbank United", "Melbourne Knights U19"] },
+    { name: "Southbank United", short: "SBU", comp: "NPL Victoria", c1: "#8A2F3B", c2: "#2A2A2A", opp: ["Heidelberg Stars", "Avondale City"] },
+    { name: "FC Riverside", short: "FCR", comp: "State League 1", c1: "#2F7A55", c2: "#E9E9E9", opp: ["Port Melbourne", "Box Hill", "Altona Wolves"] },
+    { name: "Olympique Carlton", short: "OCA", comp: "Coupe régionale", c1: "#C9A227", c2: "#2A2A2A", opp: ["Brunswick Zebras"] },
+    { name: "Bayside Women", short: "BSW", comp: "NPLW Victoria", c1: "#5B4B8A", c2: "#E9E9E9", opp: ["Calder Ladies", "Bulleen Lions"] }
+  ];
+  function eqHasDemo() {
+    var d = eqDoc();
+    return Object.keys(d.items).some(function (k) { var it = d.items[k]; return it && !it.deleted && it.demo; }) || liveMatches().some(function (m) { return m.demo; });
+  }
+  function eqDemoTags(n) {
+    var out = [], resP = 0;
+    for (var i = 0; i < n; i++) {
+      var ev = DEFAULT_EVENTS[(i * 5 + 3) % DEFAULT_EVENTS.length], p = i < n / 2 ? 1 : 2;
+      out.push({ id: uid("t"), p: p, t: Math.round((i % Math.ceil(n / 2)) * (2600 / Math.ceil(n / 2)) + 40 + (i * 37) % 90), team: i % 3 === 2 ? "away" : "home",
+        ev: ev.id, lbl: ev.label, btn: "", col: "", d0: DEF_PRE, d1: DEF_POST, third: THIRDS[i % 3], lane: LANES[(i * 2) % 5], res: ev.res[(resP++) % ev.res.length] || "", note: "" });
+    }
+    return out;
+  }
+  function eqDemoAdd() {
+    var d = eqDoc(), now = Date.now(), k = 0;
+    EQ_DEMO.forEach(function (x, ti) {
+      var key = eqNorm(x.name);
+      if (d.items[key] && !d.items[key].deleted && !d.items[key].demo) return; /* jamais écraser une vraie équipe */
+      d.items[key] = { name: x.name, short: x.short, comp: x.comp, c1: x.c1, c2: x.c2, role: ti === 0 ? "mine" : "", demo: true };
+      x.opp.forEach(function (o, mi) {
+        var dt = new Date(now - (ti * 9 + mi * 7 + 3) * 86400000).toISOString().slice(0, 10);
+        var nT = mi === 0 ? 0 : (mi === 1 ? 14 : 22), id = uid("m") + "x" + (k++);
+        matches[id] = { id: id, home: mi % 2 ? o : x.name, away: mi % 2 ? x.name : o, date: dt, comp: x.comp, team: key, demo: true,
+          createdAt: now - k * 1000, updatedAt: now - k * 1000, period: nT ? 2 : 1, phase: nT ? "done" : "pre",
+          clock: { running: false, startedAt: 0, acc: 0 }, tags: eqDemoTags(nT) };
+      });
+    });
+    eqSave(d); saveLocal();
+    showToast("5 projets d'exemple ajoutés (en brouillon).", false);
+  }
+  function eqDemoRemove() {
+    var d = eqDoc(), now = Date.now();
+    Object.keys(matches).forEach(function (id) {
+      var m = matches[id]; if (!m || m.deleted || !m.demo) return;
+      matches[id] = { id: id, deleted: true, updatedAt: now }; markDirty(id);
+    });
+    Object.keys(d.items).forEach(function (k) { var it = d.items[k]; if (it && it.demo) delete d.items[k]; });
+    if (eqSel && !d.items[eqSel] && !eqMatchesOf(eqSel).length) eqSel = null;
+    eqSave(d); saveLocal();
+    showToast("Exemples retirés. Tes vrais matchs n'ont pas bougé.", false);
+  }
   function eqBar(inner) { var b = el("div", "eq-bar"); b.innerHTML = inner; return b; }
   function renderTeams() {
     eqTeams.textContent = "";
@@ -5635,6 +5686,10 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
       c.onclick = function () { eqFilter = f[0]; renderTeams(); };
       tools.appendChild(c);
     });
+    var hasDemo = eqHasDemo();
+    var bDemo = el("button", "eq-chip eq-demo", hasDemo ? "Retirer les exemples" : "+ 5 projets d'exemple"); bDemo.type = "button";
+    bDemo.onclick = function () { if (hasDemo) eqDemoRemove(); else eqDemoAdd(); renderTeams(); };
+    tools.appendChild(bDemo);
     head.appendChild(tools); eqTeams.appendChild(head);
     var grid = el("div", "eq-grid"); eqTeams.appendChild(grid);
     function drawGrid() {
@@ -5647,6 +5702,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
         var c = el("div", "eq-card" + (t.key === eqSel ? " on" : "")); c.tabIndex = 0; c.setAttribute("role", "button");
         c.appendChild(eqCrest(t, 64));
         c.appendChild(el("b", "eq-nm", t.name));
+        if (t.demo) c.appendChild(el("span", "eq-draft", "Brouillon · exemple"));
         c.appendChild(el("span", "eq-sub", [t.comp, t.role === "mine" ? "mon équipe" : t.role === "opp" ? "adversaire" : ""].filter(Boolean).join(" · ") || " "));
         var r = el("div", "eq-row");
         r.appendChild(el("span", "eq-chip", t.n + (t.n > 1 ? " matchs" : " match")));
