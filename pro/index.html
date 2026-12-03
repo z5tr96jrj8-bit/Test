@@ -5558,16 +5558,29 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   function eqThumbs() { try { return JSON.parse(localStorage.getItem(EQ_THUMB_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function eqThumbSet(id, url) { var t = eqThumbs(); t[id] = url; try { localStorage.setItem(EQ_THUMB_KEY, JSON.stringify(t)); } catch (e) {} }
   function eqHue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
-  /* Liste des équipes : celles des matchs + celles ajoutées à la main */
+  /* Chaque match appartient à UNE équipe (celle du projet où il a été créé) : m.team.
+     Anciens matchs sans m.team : l'équipe ajoutée à la main / « mon équipe », sinon celle qui revient le plus souvent, sinon domicile. */
+  function eqOwners() {
+    var d = eqDoc(), ms = liveMatches(), freq = {}, own = {};
+    ms.forEach(function (m) { [m.home, m.away].forEach(function (n) { var k = eqNorm(n); if (k) freq[k] = (freq[k] || 0) + 1; }); });
+    function sc(k) { var it = d.items[k]; return (it && !it.deleted ? (it.role === "mine" ? 4000 : it.role === "opp" ? 0 : 2000) : 1000) + (freq[k] || 0); }
+    ms.forEach(function (m) {
+      if (m.team) { own[m.id] = m.team; return; }
+      var h = eqNorm(m.home), a = eqNorm(m.away);
+      own[m.id] = !a || sc(h) >= sc(a) ? h : a;
+    });
+    return own;
+  }
+  function eqOwnerOf(m) { return eqOwners()[m.id] || eqNorm(m.home); }
+  /* Liste des équipes : celles qui ont des matchs à elles + celles ajoutées à la main (les adversaires ne créent plus d'équipe) */
   function eqList() {
-    var d = eqDoc(), map = {};
+    var d = eqDoc(), map = {}, own = eqOwners();
     liveMatches().forEach(function (m) {
-      [m.home, m.away].forEach(function (n) {
-        var k = eqNorm(n); if (!k) return;
-        if (!map[k]) map[k] = { key: k, name: String(n).trim(), n: 0, last: 0, comps: {} };
-        map[k].n++; map[k].last = Math.max(map[k].last, m.updatedAt || m.createdAt || 0);
-        if (m.comp) map[k].comps[m.comp] = 1;
-      });
+      var k = own[m.id]; if (!k) return;
+      var n = eqNorm(m.home) === k ? m.home : eqNorm(m.away) === k ? m.away : k;
+      if (!map[k]) map[k] = { key: k, name: String(n).trim(), n: 0, last: 0, comps: {} };
+      map[k].n++; map[k].last = Math.max(map[k].last, m.updatedAt || m.createdAt || 0);
+      if (m.comp) map[k].comps[m.comp] = 1;
     });
     Object.keys(d.items).forEach(function (k) {
       var it = d.items[k]; if (!it || it.deleted) return;
@@ -5587,7 +5600,12 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     s.innerHTML = '<svg viewBox="0 0 40 46" width="100%" height="100%"><path d="M20 2 L37 8 V24 C37 35 29 42 20 44 C11 42 3 35 3 24 V8 Z" fill="' + t.c1 + '" stroke="#E9E9E9" stroke-width="1.5"/><path d="M20 2 L37 8 V24 C37 35 29 42 20 44 Z" fill="' + t.c2 + '"/></svg>';
     return s;
   }
-  function eqMatchesOf(key) { return liveMatches().filter(function (m) { return eqNorm(m.home) === key || eqNorm(m.away) === key; }); }
+  function eqMatchesOf(key) { var own = eqOwners(); return liveMatches().filter(function (m) { return own[m.id] === key; }); }
+  /* Nouveau match : il est rangé dans l'équipe ouverte (pas chez l'adversaire) */
+  $("new-match").addEventListener("submit", function () {
+    var m = cur(); if (!m || m.team || !eqSel || Date.now() - (m.createdAt || 0) > 5000) return;
+    m.team = eqSel; touch(m);
+  });
 
   /* ---------- écrans ---------- */
   var eqTeams = el("div", "eq-screen"); eqTeams.id = "home-teams";
@@ -5902,8 +5920,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   eqTake("go-projects", function () { showHome("teams"); });
   eqTake("btn-back", function () {
     var m0 = cur();
-    if (m0) { var d0 = eqDoc().items, kh = eqNorm(m0.home), ka = eqNorm(m0.away);
-      eqSel = (d0[ka] && d0[ka].role === "mine" && !(d0[kh] && d0[kh].role === "mine")) ? ka : (eqSel === ka ? ka : kh);
+    if (m0) { eqSel = eqOwnerOf(m0);
       try { localStorage.setItem("rl-team-sel", eqSel); } catch (e) {} }
     showHome("acc");
   });
