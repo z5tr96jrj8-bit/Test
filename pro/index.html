@@ -1743,6 +1743,51 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 @media (max-width: 820px) { #home-acc .eq-bar { overflow-x: auto; } .eq-brand, #home-acc .eq-vsep { display: none; } .eq-tab span { display: none; } }
 #home-projects .home-back { }
 
+/* ===== Beta : Accueil « A amélioré » (tuile Reprendre + style légèrement arrondi) ===== */
+#home-menu.hm { display: flex !important; flex-direction: column; place-items: stretch !important; min-height: 100vh !important; background: #252525 !important; font-family: 'Open Sans', -apple-system, Arial, sans-serif; color: #E8E8E8; }
+#view-home:has(#home-menu.hm:not([hidden])) { background: #252525 !important; }
+body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #252525 !important; }
+.hm-band { height: 28px; flex: none; display: flex; align-items: center; padding: 0 12px; background: #E9E9E9; color: #111; font: 700 12.5px 'Open Sans', -apple-system, Arial, sans-serif; letter-spacing: .04em; }
+.hm-tb { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2D2D2D; border-bottom: 1px solid #1A1A1A; }
+.hm-tb .hm-t { font-weight: 700; font-size: 14px; }
+.hm-tb .sp { flex: 1; }
+.hm-tb .hm-st { color: #ABABAB; font-size: 12px; }
+#home-menu.hm #btn-sync { position: relative !important; inset: auto !important; width: 34px !important; height: 34px !important; border-radius: 6px !important; border: 0 !important; background: #3F3F3F !important; color: #F1F1F1 !important; }
+#home-menu.hm #btn-sync svg { width: 18px; height: 18px; }
+#home-menu.hm #btn-sync .dot { top: 3px; right: 3px; width: 8px; height: 8px; border: 0; }
+#home-menu.hm .hero-center { flex: 1; width: min(920px, calc(100% - 32px)) !important; margin: 0 auto; display: flex !important; flex-direction: column; justify-content: center; gap: 8px; padding: 24px 0; }
+#home-menu.hm .hero-title { display: none !important; }
+.hm-res { margin: 0 0 8px; display: flex; align-items: center; gap: 16px; padding: 12px; background: #333; border: 1px solid #2A2A2A; border-radius: 8px; color: inherit; text-align: left; cursor: pointer; font: inherit; width: 100%; }
+.hm-res[hidden] { display: none !important; }
+.hm-res:active { background: #3A3A3A; }
+.hm-res .eq-th { width: 224px; height: 126px; flex: none; }
+.hm-res .hm-i { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hm-res .hm-k { color: #ABABAB; font-size: 12px; font-weight: 600; }
+.hm-res .hm-n { font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-res .hm-s { color: #ABABAB; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-res .hm-s .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; }
+.hm-res .hm-go { flex: none; height: 38px; padding: 0 18px; border-radius: 6px; background: #E9E9E9; color: #111; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; }
+#home-menu.hm .hero-nav { margin: 0 !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; background: none !important; border: 0 !important; }
+#home-menu.hm .hero-link { min-height: 168px !important; border-radius: 8px !important; border: 1px solid #2A2A2A !important; background: #333 !important; padding: 20px !important; gap: 4px; }
+#home-menu.hm .hero-link:active { background: #3A3A3A !important; }
+#home-menu.hm .hero-link svg { color: #E8E8E8 !important; width: 30px !important; height: 30px !important; margin-bottom: auto; }
+#home-menu.hm .hero-link .ht { font-size: 18px !important; font-weight: 700 !important; color: #E8E8E8 !important; letter-spacing: 0 !important; text-transform: none !important; }
+#home-menu.hm .hero-link .hm-d { font-size: 12.5px; color: #ABABAB; }
+#home-menu.hm .hero-link.hm-main { background: #E9E9E9 !important; border-color: #E9E9E9 !important; }
+#home-menu.hm .hero-link.hm-main svg, #home-menu.hm .hero-link.hm-main .ht { color: #111 !important; }
+#home-menu.hm .hero-link.hm-main .hm-d { color: #444; }
+#home-menu.hm .store-bar { margin: 4px 0 0 !important; width: auto; display: flex !important; flex-wrap: wrap; align-items: center; }
+#home-menu.hm .store-track { width: 160px; height: 4px !important; border-radius: 2px !important; background: #1E1E1E; overflow: hidden; }
+#home-menu.hm .store-fill { background: #E9E9E9 !important; border-radius: 0 !important; }
+#home-menu.hm .store-text { color: #ABABAB; }
+@media (max-width: 640px) {
+  #home-menu.hm .hero-nav { grid-template-columns: minmax(0, 1fr) !important; }
+  #home-menu.hm .hero-link { min-height: 92px !important; }
+  .hm-res { flex-wrap: wrap; }
+  .hm-res .eq-th { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .hm-res .hm-go { width: 100%; justify-content: center; }
+}
+
 </style>
 </head>
 <body>
@@ -3638,6 +3683,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
     unloadVideo();
     listSel = null; stopPlayback(); padEdit = false; padSel = null; tlEdit = null; catSel = null; tlFilter = { team: "all", hideEmpty: false };
     currentMatchId = id; currentTagId = null; activeTeam = "home";
+    try { localStorage.setItem("rl-last-match", id); } catch (e) {}
     $("view-home").hidden = true; $("view-match").hidden = false;
     renderMatch();
     vsTryLoad(matches[id]);
@@ -5861,6 +5907,52 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
       try { localStorage.setItem("rl-team-sel", eqSel); } catch (e) {} }
     showHome("acc");
   });
+
+
+  /* ---------- Accueil « A amélioré » : bandeau, barre d'outils, tuile « Reprendre le projet » ---------- */
+  var HM_LAST = "rl-last-match";
+  var hmMenu = $("home-menu"); hmMenu.classList.add("hm");
+  var hmBand = el("div", "hm-band", "RL ANALYSIS");
+  var hmTb = el("div", "hm-tb"); hmTb.appendChild(el("span", "hm-t", "Accueil")); hmTb.appendChild(el("span", "sp"));
+  var hmSt = el("span", "hm-st"); hmTb.appendChild(hmSt); hmTb.appendChild($("btn-sync"));
+  hmMenu.insertBefore(hmTb, hmMenu.firstChild); hmMenu.insertBefore(hmBand, hmTb);
+  var hmRes = el("button", "hm-res"); hmRes.type = "button"; hmRes.hidden = true;
+  $("home-menu").querySelector(".hero-nav").parentNode.insertBefore(hmRes, $("home-menu").querySelector(".hero-nav"));
+  var hmSub = {};
+  ["go-new", "go-projects", "go-panel"].forEach(function (id) { var d = el("span", "hm-d"); $(id).appendChild(d); hmSub[id] = d; });
+  function hmLast() {
+    var ms = liveMatches(), id = null;
+    try { id = localStorage.getItem(HM_LAST); } catch (e) {}
+    var m = id && matches[id] && !matches[id].deleted && Array.isArray(matches[id].tags) ? matches[id] : null;
+    if (!m && ms.length) m = ms.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); })[0];
+    return m || null;
+  }
+  function renderHm() {
+    var ms = liveMatches(), m = hmLast();
+    var nTeams = 0; try { nTeams = eqList().length; } catch (e) {}
+    var nPanels = 0; try { nPanels = (atLib().items || []).length; } catch (e) {}
+    hmSub["go-new"].textContent = "Vidéo ou en direct";
+    hmSub["go-projects"].textContent = nTeams + (nTeams > 1 ? " équipes · " : " équipe · ") + ms.length + (ms.length > 1 ? " matchs" : " match");
+    hmSub["go-panel"].textContent = nPanels ? nPanels + (nPanels > 1 ? " panels" : " panel") : "Boutons de codage";
+    var sb = $("btn-sync"); hmSt.textContent = sb && sb.classList.contains("on") ? "Synchronisé" : "";
+    $("go-new").classList.toggle("hm-main", !m);
+    hmRes.hidden = !m; hmRes.textContent = "";
+    if (!m) return;
+    hmRes.appendChild(eqThumbNode(m));
+    var pc = eqPct(m); if (pc != null && pc < 97) { var pr = el("i", "eq-pr"), b = el("b"); b.style.width = pc + "%"; pr.appendChild(b); hmRes.firstChild.appendChild(pr); }
+    var i = el("span", "hm-i");
+    i.appendChild(el("span", "hm-k", "Reprendre le projet"));
+    i.appendChild(el("span", "hm-n", (m.home || "") + " – " + (m.away || "")));
+    var pj = projects().filter(function (p) { return (p.matchIds || []).indexOf(m.id) >= 0; })[0];
+    var s = el("span", "hm-s"); s.textContent = [pj ? pj.name : "", m.comp || "", eqState(m)].filter(Boolean).join(" · ");
+    var d = eqDateShort(m); if (d) { if (s.textContent) s.appendChild(document.createTextNode(" · ")); s.appendChild(el("span", "mono", d)); }
+    i.appendChild(s); hmRes.appendChild(i);
+    hmRes.appendChild(el("span", "hm-go", "Reprendre"));
+    hmRes.onclick = function () { openMatch(m.id); };
+  }
+  var hmShowHome = showHome;
+  showHome = function (screen) { hmShowHome(screen); if (homeScreen === "menu") renderHm(); };
+  if (!$("view-home").hidden && homeScreen === "menu") renderHm();
 
 })();
 </script>
