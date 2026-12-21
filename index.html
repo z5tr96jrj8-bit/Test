@@ -1762,6 +1762,28 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-ctl .t { font-family: 'JetBrains Mono', ui-monospace, monospace; background: #1A1A1A; color: #8A8A8A; padding: 3px 8px; border-radius: 3px; }
 .pv-ctl .ln { flex: 1; height: 3px; background: #3A3A3A; border-radius: 2px; }
 @media (max-width: 760px) { .pv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .at-lab { display: none; } }
+/* Fenêtre « Nouveau match » ouverte par le + de la page projet */
+.pv-dlg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pv-dlg[hidden] { display: none !important; }
+.pv-dlg form { width: min(520px, 100%); box-sizing: border-box; background: #333; border: 1px solid #444; border-radius: 6px; padding: 22px 24px; color: #ECECEC; font: 13px/1.3 'Open Sans', -apple-system, Arial, sans-serif; }
+.pv-dlg h2 { margin: 0 0 18px; font-size: 18px; font-weight: 600; }
+.pv-grid { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px 14px; align-items: center; }
+.pv-grid label, .pv-grid .lb { color: #CFCFCF; }
+.pv-dlg input { box-sizing: border-box; height: 34px; padding: 0 10px; background: #141414; border: 1px solid #2A2A2A; border-radius: 3px; color: #ECECEC; font: inherit; width: 100%; color-scheme: dark; }
+.pv-dlg input:focus { outline: none; border-color: #E9E9E9; }
+.pv-dlg .sc { width: 44px; text-align: center; padding: 0 4px; }
+.pv-res { display: flex; align-items: center; gap: 10px; }
+.pv-res .dl { margin-left: auto; color: #CFCFCF; }
+.pv-res input[type="date"] { width: 150px; }
+.pv-side2 { display: inline-flex; width: max-content; background: #141414; border: 1px solid #2A2A2A; border-radius: 4px; overflow: hidden; }
+.pv-side2 button { border: 0; background: transparent; color: #CFCFCF; padding: 6px 14px; font: inherit; cursor: pointer; }
+.pv-side2 button.on { background: #F2F2F2; color: #1A1A1A; font-weight: 600; }
+.pv-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.pv-foot .req { font-size: 11px; color: #9A9A9A; }
+.pv-foot .err { color: #FF8A80; font-size: 12px; }
+.pv-foot .sp { flex: 1; }
+.pv-foot button { border: 0; border-radius: 4px; padding: 5px 12px; font: 12px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; background: #3C3C3C; color: #ECECEC; }
+.pv-foot button.ok { background: #F2F2F2; color: #1A1A1A; font-weight: 600; padding: 5px 16px; }
 </style>
 </head>
 <body>
@@ -5607,7 +5629,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   var pvView = $("view-project");
   var pvArrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
   var pvPlus = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  function pvAddMatch() { var a = pjDoc(); if (!a) return; showHome("new"); $("f-proj").value = a.id; }
+  function pvAddMatch() { pvOpenDlg(); }
   function pvEdit() { var a = pjDoc(); if (!a) return; showHome("projects"); openPjForm(a); }
   function pvMatchItems() {
     var a = pjDoc(), l = []; if (!a) return l;
@@ -5654,7 +5676,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
       var t = el("span", "th"); if (th[m.id]) t.style.backgroundImage = "url(" + th[m.id] + ")"; else t.innerHTML = atIc("film", 18, null, 1.5);
       var tx = el("span", "tx"); tx.appendChild(el("b", "", (m.home || "") + " – " + (m.away || "")));
       var dp = /^(\d{4})-(\d{2})-(\d{2})/.exec(m.date || "");
-      tx.appendChild(el("small", "", [dp ? dp[3] + "/" + dp[2] + "/" + dp[1] : "", m.tags.length + (m.tags.length > 1 ? " tags" : " tag")].filter(Boolean).join(" · ")));
+      tx.appendChild(el("small", "", [dp ? dp[3] + "/" + dp[2] + "/" + dp[1] : "", m.result ? m.result.home + " : " + m.result.away : "", m.tags.length + (m.tags.length > 1 ? " tags" : " tag")].filter(Boolean).join(" · ")));
       b.appendChild(t); b.appendChild(tx); b.onclick = function () { openMatch(m.id); };
       pvList.appendChild(b);
     });
@@ -5671,6 +5693,49 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   showHome = function (screen) { pvView.hidden = true; pvShowHome(screen); };
   var pvOpenMatch = openMatch;
   openMatch = function (id) { pvView.hidden = true; return pvOpenMatch.apply(this, arguments); };
+
+  /* ---------- Fenêtre « Nouveau match » du + : Adversaire, Domicile/Extérieur, Compétition, Résultat, Date ---------- */
+  var pvDlg = el("div", "pv-dlg"); pvDlg.hidden = true;
+  pvDlg.innerHTML = '<form autocomplete="off" novalidate><h2>Nouveau match</h2><div class="pv-grid">' +
+    '<label for="pv-opp">Adversaire*</label><input id="pv-opp" maxlength="30" placeholder="ex. Melbourne Victory">' +
+    '<span></span><div class="pv-side2" role="group" aria-label="Domicile ou extérieur"><button type="button" data-side="home" class="on">Domicile</button><button type="button" data-side="away">Extérieur</button></div>' +
+    '<label for="pv-comp">Compétition</label><input id="pv-comp" maxlength="40" placeholder="ex. A-League">' +
+    '<span class="lb">Résultat</span><div class="pv-res"><input class="sc" id="pv-s1" inputmode="numeric" maxlength="2" aria-label="Buts de l\'équipe à domicile"><span>:</span><input class="sc" id="pv-s2" inputmode="numeric" maxlength="2" aria-label="Buts de l\'équipe à l\'extérieur"><label class="dl" for="pv-date">Date*</label><input type="date" id="pv-date"></div>' +
+    '</div><div class="pv-foot"><span class="req">(*) Obligatoire</span><span class="err" id="pv-err" role="alert"></span><span class="sp"></span><button type="button" id="pv-cancel">Annuler</button><button type="submit" class="ok">OK</button></div></form>';
+  document.body.appendChild(pvDlg);
+  var pvSide = "home";
+  function pvToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function pvSetSide(v) { pvSide = v; [].forEach.call(pvDlg.querySelectorAll("[data-side]"), function (b) { b.classList.toggle("on", b.dataset.side === v); }); }
+  function pvOpenDlg() {
+    if (!pjDoc()) return;
+    ["pv-opp", "pv-comp", "pv-s1", "pv-s2"].forEach(function (id) { $(id).value = ""; });
+    $("pv-date").value = pvToday(); $("pv-err").textContent = ""; pvSetSide("home");
+    pvDlg.hidden = false; $("pv-opp").focus();
+  }
+  function pvCloseDlg() { pvDlg.hidden = true; }
+  pvDlg.querySelector(".pv-side2").addEventListener("click", function (e) { var b = e.target.closest("[data-side]"); if (b) pvSetSide(b.dataset.side); });
+  $("pv-cancel").addEventListener("click", pvCloseDlg);
+  pvDlg.addEventListener("click", function (e) { if (e.target === pvDlg) pvCloseDlg(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pvDlg.hidden) pvCloseDlg(); });
+  ["pv-s1", "pv-s2"].forEach(function (id) { $(id).addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 2); }); });
+  pvDlg.querySelector("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var a = pjDoc(), opp = $("pv-opp").value.trim(), date = $("pv-date").value;
+    if (!a) { pvCloseDlg(); return; }
+    if (!opp || !date) { $("pv-err").textContent = !opp ? "Indique l'adversaire." : "Indique la date."; return; }
+    var us = a.name || "Mon équipe", home = pvSide === "home" ? us : opp, away = pvSide === "home" ? opp : us;
+    var m = {
+      id: uid("m"), home: home, away: away, date: date, comp: $("pv-comp").value.trim(),
+      createdAt: Date.now(), updatedAt: Date.now(),
+      period: 1, phase: "pre", clock: { running: false, startedAt: 0, acc: 0 }, tags: []
+    };
+    var s1 = $("pv-s1").value, s2 = $("pv-s2").value;
+    if (s1 !== "" && s2 !== "") m.result = { home: +s1, away: +s2 };
+    matches[m.id] = m; touch(m);
+    a.matchIds = (a.matchIds || []).concat([m.id]); touch(a);
+    pvCloseDlg(); renderProjectPage();
+    showToast("Match ajouté. Touche-le pour l'ouvrir et choisir sa vidéo.", false);
+  });
 
 })();
 </script>
