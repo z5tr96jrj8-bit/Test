@@ -5930,9 +5930,9 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var ms = liveMatches(), m = hmLast();
     var nPj = 0; try { nPj = projects().length; } catch (e) {}
     var nPanels = 0; try { nPanels = (atLib().items || []).length; } catch (e) {}
-    hmSub["go-new"].textContent = "Regroupe tes matchs";
-    hmSub["go-projects"].textContent = nPj + (nPj > 1 ? " projets · " : " projet · ") + ms.length + (ms.length > 1 ? " matchs" : " match");
-    hmSub["go-panel"].textContent = nPanels ? nPanels + (nPanels > 1 ? " panels" : " panel") : "Boutons de codage";
+    hmSub["go-new"].textContent = "Crée un projet";
+    hmSub["go-projects"].textContent = nPj + (nPj > 1 ? " projets" : " projet");
+    hmSub["go-panel"].textContent = "Tes boutons de tag";
     var sb = $("btn-sync"); hmSt.textContent = sb && sb.classList.contains("on") ? "Synchronisé" : "";
     $("go-new").classList.toggle("hm-main", !m);
     hmRes.hidden = !m; hmRes.textContent = "";
