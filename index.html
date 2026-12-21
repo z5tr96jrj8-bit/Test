@@ -1835,6 +1835,14 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-m b { font-size: 17px !important; }
 .pv-m small { font-size: 13px !important; }
 .pv-list { gap: 10px !important; }
+/* Page de codage : pad plus étroit, vidéo jusqu'en bas (plus d'espace vide sous « Dernier tag ») */
+#view-match.at .board[data-lay="code"] { grid-template-columns: var(--panw, 24%) minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto !important; grid-template-areas: "events video" "events clock" !important; }
+#view-match.at .board[data-lay="code"]:not([data-mode="video"]) { grid-template-rows: minmax(0, 1fr) !important; grid-template-areas: "events clock" !important; }
+#view-match.at .board[data-lay="code"] #event-grid button.pb, #view-match.at .board[data-lay="code"] #event-grid .pad-grp.filled { font-size: 12.5px !important; line-height: 14px !important; }
+/* Page projet : colonne Matchs = même largeur que le pad */
+@media (min-width: 761px) { .pv-body { grid-template-columns: var(--at-panw, 24%) minmax(0, 1fr) !important; } }
+.pv-m .th { width: min(200px, 42%) !important; height: auto !important; aspect-ratio: 16 / 9; }
+.pv-m b { font-size: 16px !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
 </head>
@@ -5312,14 +5320,19 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   }
   function atZoom(z) { var sc = $("tl-scroll").getBoundingClientRect(); zoomAt(z, sc.left + sc.width / 2); }
   function atSetLay(n) { at.lay = n; atSave(); atApplyLay(); }
+  /* Largeur du pad (et de la colonne Matchs de la page projet) : la vidéo remplit toute la hauteur, le pad prend le reste (~24 %) */
+  var atClockH = 0;
+  function atPanW(W, H, ar) {
+    var maxvh = H - (atClockH || 120) - 26 - 2;
+    var pw = Math.round(W - (maxvh * (ar || 16 / 9) + 2));
+    return Math.max(260, Math.min(pw, Math.round(W * 0.26)));
+  }
   function atFit() {
     var b = $("board"); if (!b || at.lay !== "code" || $("view-match").hidden || $("videobox").hidden) { if (b) { b.style.removeProperty("--panw"); b.style.removeProperty("--vidh"); } return; }
     var W = b.clientWidth - 8 - 4, H = b.clientHeight - 8;
     var ar = videoReady && vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 16 / 9;
-    var maxvh = H - $("clockbar").offsetHeight - 26 - 2;
-    var pw = Math.max(300, Math.round(W * 0.325));
-    var vh = (W - pw - 2) / ar;
-    if (vh > maxvh) { vh = maxvh; pw = Math.round(W - (vh * ar + 2)); }
+    var ch = $("clockbar").offsetHeight; if (ch) atClockH = ch;
+    var pw = atPanW(W, H, ar), vh = H - atClockH - 26 - 2;
     b.style.setProperty("--panw", pw + "px");
     document.documentElement.style.setProperty("--at-panw", pw + "px");
     b.style.setProperty("--vidh", Math.floor(vh + 28) + "px");
@@ -5756,11 +5769,18 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     var add = el("button", "pv-add"); add.type = "button"; add.innerHTML = "<i>" + pvPlus + "</i>"; add.appendChild(el("span", "", "Ajouter un match")); add.onclick = pvAddMatch;
     pvList.appendChild(add);
   }
+  function pvFit() {
+    if (pvView.hidden) return;
+    var W = pvBody.clientWidth - 8 - 4, H = pvBody.clientHeight - 8;
+    if (W > 0 && H > 0 && window.innerWidth > 760) document.documentElement.style.setProperty("--at-panw", atPanW(W, H) + "px");
+  }
+  window.addEventListener("resize", pvFit);
   function openProjectPage(id) {
     if (!pjDoc(id)) return;
     showHome("projects");
     pjId = id;
     $("view-home").hidden = true; pvView.hidden = false;
+    pvFit();
     renderProjectPage();
     window.scrollTo(0, 0);
   }
