@@ -1790,6 +1790,25 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-drop #pv-vtxt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-drop button { flex: none; border: 0; border-radius: 4px; padding: 5px 10px; background: #3F3F3F; color: #ECECEC; font: 12px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; }
 .pv-drop .pv-vx { background: transparent; color: #A9A9A9; text-decoration: underline; padding: 5px 4px; }
+/* Mes projets : sans onglets ni bouton du haut; cartes séparées avec le logo du projet */
+#home-projects .pr-bar, #home-projects #pr-matches { display: none !important; }
+#home-projects #pr-projects { display: block !important; }
+#home-projects:has(#pj-form:not([hidden])) #pr-projects { display: flex !important; }
+#home-projects > #pr-projects { padding: 16px; }
+#home-projects .pj-grid { gap: 12px !important; background: transparent !important; border: 0 !important; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+#home-projects .pj-card, #home-projects .pj-new { border-radius: 6px !important; border: 1px solid #444 !important; background: #333 !important; min-height: 160px; padding: 14px; gap: 10px; box-sizing: border-box; }
+.pj-hd2 { display: flex; align-items: center; gap: 12px; padding-right: 32px; }
+.pj-lg2 { width: 52px; height: 52px; flex: none; border-radius: 6px; background: #1E1E1E; overflow: hidden; display: grid; place-items: center; }
+.pj-lg2 img { width: 100%; height: 100%; object-fit: contain; }
+.pj-lg2.none { background: transparent; border: 1px dashed #5A5A5A; color: #8A8A8A; box-sizing: border-box; }
+.pj-tx { min-width: 0; }
+#home-projects .pj-card .n { font-size: 15px !important; padding-right: 0; }
+#home-projects .pj-chip.more { color: #A9A9A9; }
+#home-projects .pj-card .open { min-height: 0 !important; height: auto !important; padding: 5px 10px !important; font-size: 12px !important; border-radius: 3px !important; }
+#home-projects .pj-card .dots-btn { top: 8px; right: 6px; width: 32px; height: 32px; font-size: 18px; }
+#home-projects .pj-new { border-style: dashed !important; border-color: #4A4A4A !important; background: #2B2B2B !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #BBB; font-size: 13px; cursor: pointer; }
+#home-projects .pj-new i { width: 40px; height: 40px; border-radius: 50%; background: #3A3A3A; color: #F1F1F1; display: grid; place-items: center; }
+#home-projects .pj-new:hover i { background: #555; }
 </style>
 </head>
 <body>
@@ -3902,18 +3921,25 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     var list = $("pj-list"); list.textContent = "";
     projects().forEach(function (a) {
       var c = el("div", "pj-card");
-      var head = el("div");
-      if (a.logo) { var hd = el("div", "pj-hd"), lg = el("img", "pj-lg"); lg.src = a.logo; lg.alt = ""; hd.appendChild(lg); hd.appendChild(el("div", "n", a.name)); head.appendChild(hd); }
-      else head.appendChild(el("div", "n", a.name));
+      var head = el("div", "pj-hd2"), lgb = el("div", "pj-lg2");
+      if (a.logo) { var lg = el("img"); lg.src = a.logo; lg.alt = ""; lgb.appendChild(lg); }
+      else { lgb.classList.add("none"); lgb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M20.5 15.5 15 10 5 20"/></svg>'; }
+      head.appendChild(lgb);
+      var tx = el("div", "pj-tx"); tx.appendChild(el("div", "n", a.name));
       var ms = pjMatches(a), n = 0; ms.forEach(function (m) { n += m.tags.length; });
-      head.appendChild(el("div", "m", ms.length + (ms.length > 1 ? " matchs · " : " match · ") + n + (n > 1 ? " tags" : " tag")));
-      c.appendChild(head);
-      var chips = el("div", "pj-chips"); ms.forEach(function (m) { chips.appendChild(el("span", "pj-chip", pjLabel(a, m))); }); c.appendChild(chips);
+      tx.appendChild(el("div", "m", ms.length + (ms.length > 1 ? " matchs · " : " match · ") + n + (n > 1 ? " tags" : " tag")));
+      head.appendChild(tx); c.appendChild(head);
+      var chips = el("div", "pj-chips"), last = ms.slice(-3);
+      last.forEach(function (m) { chips.appendChild(el("span", "pj-chip", pjLabel(a, m))); });
+      if (ms.length > 3) chips.appendChild(el("span", "pj-chip more", "+" + (ms.length - 3)));
+      if (ms.length) c.appendChild(chips);
       var o = el("button", "btn primary open", "Ouvrir"); o.type = "button"; o.dataset.popen = a.id; c.appendChild(o);
       var d = el("button", "dots-btn", "⋯"); d.type = "button"; d.dataset.pmenu = a.id; d.setAttribute("aria-label", "Options du projet"); c.appendChild(d);
       list.appendChild(c);
     });
-    var nw = el("button", "pj-new", "+ Nouveau projet"); nw.type = "button"; nw.dataset.pnew = "1"; list.appendChild(nw);
+    var nw = el("button", "pj-new"); nw.type = "button"; nw.dataset.pnew = "1";
+    nw.innerHTML = '<i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>Nouveau projet</span>';
+    list.appendChild(nw);
   }
   var pjLogo = "";
   function pjShowLogo() { var b = $("pj-logo"); b.style.backgroundImage = pjLogo ? "url(" + pjLogo + ")" : ""; b.classList.toggle("has", !!pjLogo); b.setAttribute("aria-label", pjLogo ? "Changer le logo" : "Choisir un logo"); }
