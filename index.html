@@ -5726,7 +5726,12 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   }
   $("go-projects").addEventListener("click", function () { $("pj-form").hidden = true; pjEditing = null; });
   var pvShowHome = showHome;
-  showHome = function (screen) { pvView.hidden = true; pvShowHome(screen); };
+  showHome = function (screen) {
+    /* sans écran précis = simple rafraîchissement (ex. synchro) : on ne quitte pas la page projet et on ne ferme pas un formulaire en cours */
+    if (!screen && !pvView.hidden && $("view-match").hidden && pjDoc()) { renderProjectPage(); return; }
+    if (screen) { $("pj-form").hidden = true; pjEditing = null; }
+    pvView.hidden = true; pvShowHome(screen);
+  };
   var pvOpenMatch = openMatch;
   openMatch = function (id) { pvView.hidden = true; return pvOpenMatch.apply(this, arguments); };
 
