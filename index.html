@@ -1784,6 +1784,12 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-foot .sp { flex: 1; }
 .pv-foot button { border: 0; border-radius: 4px; padding: 5px 12px; font: 12px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; background: #3C3C3C; color: #ECECEC; }
 .pv-foot button.ok { background: #F2F2F2; color: #1A1A1A; font-weight: 600; padding: 5px 16px; }
+.pv-drop { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 10px; border: 1px dashed #5A5A5A; border-radius: 4px; background: #2A2A2A; color: #9A9A9A; font-size: 12px; min-width: 0; }
+.pv-drop.over { border-color: #E9E9E9; background: #3A3A3A; }
+.pv-drop.has { border-style: solid; border-color: #444; color: #ECECEC; }
+.pv-drop #pv-vtxt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-drop button { flex: none; border: 0; border-radius: 4px; padding: 5px 10px; background: #3F3F3F; color: #ECECEC; font: 12px 'Open Sans', -apple-system, Arial, sans-serif; cursor: pointer; }
+.pv-drop .pv-vx { background: transparent; color: #A9A9A9; text-decoration: underline; padding: 5px 4px; }
 </style>
 </head>
 <body>
@@ -5701,13 +5707,17 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     '<span></span><div class="pv-side2" role="group" aria-label="Domicile ou extérieur"><button type="button" data-side="home" class="on">Domicile</button><button type="button" data-side="away">Extérieur</button></div>' +
     '<label for="pv-comp">Compétition</label><input id="pv-comp" maxlength="40" placeholder="ex. A-League">' +
     '<span class="lb">Résultat</span><div class="pv-res"><input class="sc" id="pv-s1" inputmode="numeric" maxlength="2" aria-label="Buts de l\'équipe à domicile"><span>:</span><input class="sc" id="pv-s2" inputmode="numeric" maxlength="2" aria-label="Buts de l\'équipe à l\'extérieur"><label class="dl" for="pv-date">Date*</label><input type="date" id="pv-date"></div>' +
+    '<span class="lb">Vidéo</span><div class="pv-drop" id="pv-drop"><button type="button" id="pv-vbtn">Choisir une vidéo</button><span id="pv-vtxt">ou glisse le fichier ici</span><button type="button" class="pv-vx" id="pv-vx" hidden>Retirer</button><input type="file" id="pv-vfile" accept="video/*" hidden></div>' +
     '</div><div class="pv-foot"><span class="req">(*) Obligatoire</span><span class="err" id="pv-err" role="alert"></span><span class="sp"></span><button type="button" id="pv-cancel">Annuler</button><button type="submit" class="ok">OK</button></div></form>';
   document.body.appendChild(pvDlg);
   var pvSide = "home";
   function pvToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function pvSetSide(v) { pvSide = v; [].forEach.call(pvDlg.querySelectorAll("[data-side]"), function (b) { b.classList.toggle("on", b.dataset.side === v); }); }
+  var pvVideo = null;
+  function pvShowVideo() { $("pv-vtxt").textContent = pvVideo ? pvVideo.name : "ou glisse le fichier ici"; $("pv-vbtn").textContent = pvVideo ? "Changer" : "Choisir une vidéo"; $("pv-vx").hidden = !pvVideo; $("pv-drop").classList.toggle("has", !!pvVideo); }
   function pvOpenDlg() {
     if (!pjDoc()) return;
+    pvVideo = null; pvShowVideo();
     ["pv-opp", "pv-comp", "pv-s1", "pv-s2"].forEach(function (id) { $(id).value = ""; });
     $("pv-date").value = pvToday(); $("pv-err").textContent = ""; pvSetSide("home");
     pvDlg.hidden = false; $("pv-opp").focus();
@@ -5715,6 +5725,18 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   function pvCloseDlg() { pvDlg.hidden = true; }
   pvDlg.querySelector(".pv-side2").addEventListener("click", function (e) { var b = e.target.closest("[data-side]"); if (b) pvSetSide(b.dataset.side); });
   $("pv-cancel").addEventListener("click", pvCloseDlg);
+  $("pv-vbtn").addEventListener("click", function () { $("pv-vfile").click(); });
+  $("pv-vfile").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; if (f) { pvVideo = f; pvShowVideo(); } });
+  $("pv-vx").addEventListener("click", function () { pvVideo = null; pvShowVideo(); });
+  ["dragenter", "dragover"].forEach(function (t) { $("pv-drop").addEventListener(t, function (e) { e.preventDefault(); $("pv-drop").classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("pv-drop").addEventListener(t, function () { $("pv-drop").classList.remove("over"); }); });
+  $("pv-drop").addEventListener("drop", function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    if (f.type && !/^video\//.test(f.type)) { $("pv-err").textContent = "Ce fichier n'est pas une vidéo."; return; }
+    $("pv-err").textContent = ""; pvVideo = f; pvShowVideo();
+  });
   pvDlg.addEventListener("click", function (e) { if (e.target === pvDlg) pvCloseDlg(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pvDlg.hidden) pvCloseDlg(); });
   ["pv-s1", "pv-s2"].forEach(function (id) { $(id).addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 2); }); });
@@ -5733,7 +5755,9 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     if (s1 !== "" && s2 !== "") m.result = { home: +s1, away: +s2 };
     matches[m.id] = m; touch(m);
     a.matchIds = (a.matchIds || []).concat([m.id]); touch(a);
-    pvCloseDlg(); renderProjectPage();
+    var vf = pvVideo; pvVideo = null; pvCloseDlg();
+    if (vf) { pjId = a.id; openMatch(m.id); loadVideoFile(vf); return; }
+    renderProjectPage();
     showToast("Match ajouté. Touche-le pour l'ouvrir et choisir sa vidéo.", false);
   });
 
