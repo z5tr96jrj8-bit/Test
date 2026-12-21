@@ -1809,6 +1809,23 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 #home-projects .pj-new { border-style: dashed !important; border-color: #4A4A4A !important; background: #2B2B2B !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #BBB; font-size: 13px; cursor: pointer; }
 #home-projects .pj-new i { width: 40px; height: 40px; border-radius: 50%; background: #3A3A3A; color: #F1F1F1; display: grid; place-items: center; }
 #home-projects .pj-new:hover i { background: #555; }
+.pv-row { position: relative; }
+.pv-row .pv-m { padding-right: 40px; }
+.pv-dots { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 28px; height: 28px; border: 0; border-radius: 3px; background: transparent; color: #BDBDBD; font-size: 16px; line-height: 1; cursor: pointer; }
+.pv-dots:hover, .pv-dots:active { background: #2A2A2A; color: #F1F1F1; }
+/* Page projet : contrôles du lecteur (vides tant qu'aucun match n'est choisi) */
+.pv-ctl2 { flex: none; border-top: 1px solid #1E1E1E; padding: 6px 12px 8px; color: #8A8A8A; }
+.pv-bar { height: 3px; background: #3A3A3A; border-radius: 2px; position: relative; margin: 4px 0 10px; }
+.pv-bar i { position: absolute; left: 0; top: -4px; width: 11px; height: 11px; border-radius: 50%; background: #CFCFCF; }
+.pv-btns { display: flex; align-items: center; gap: 12px; }
+.pv-btns > span { display: inline-flex; align-items: center; }
+.pv-btns .t { font-family: 'JetBrains Mono', ui-monospace, monospace; background: #1A1A1A; color: #9A9A9A; padding: 3px 8px; border-radius: 3px; }
+.pv-btns .d { font-family: 'JetBrains Mono', ui-monospace, monospace; color: #7A7A7A; }
+.pv-btns .sp { flex: 1; }
+.pv-btns .sd { padding: 2px 6px; border-radius: 3px; font-size: 12px; }
+.pv-btns .sd.on { background: #3A3A3A; color: #CFCFCF; }
+.pv-m b { font-size: 14px !important; }
+.pv-list { gap: 8px !important; }
 </style>
 </head>
 <body>
@@ -5683,15 +5700,23 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   pvMenu.appendChild(atSpan("r", "Version beta"));
   var pvTb = el("div", "pv-tb");
   var pvCombo = atBtn("at-combo", "", "Changer de match", function () { atPop(pvCombo, pvMatchItems()); }); pvCombo.dataset.mmenu = "1";
-  [atBtn("at-tbtn ic", pvArrow, "Retour à l'accueil", function () { showHome("menu"); }), atSpan("at-sep"), atSpan("at-lab", "Projet"), pvCombo, atSpan("at-flex"),
-   atBtn("at-b3", atIc("pencil", 15) + "Modifier", "Modifier le nom ou le logo", pvEdit),
-   atBtn("at-b3 br", pvPlus.replace(/22/g, "15") + "Ajouter un match", null, pvAddMatch)].forEach(function (n) { pvTb.appendChild(n); });
+  [atBtn("at-tbtn ic", pvArrow, "Retour à l'accueil", function () { showHome("menu"); })].forEach(function (n) { pvTb.appendChild(n); });
   var pvBody = el("div", "pv-body");
   var pvSide = el("div", "pv-side"), pvSH = el("div", "at-dh"); pvSH.innerHTML = 'Matchs<small id="pv-n"></small><span class="sp"></span>';
   var pvList = el("div", "pv-list"); pvSide.appendChild(pvSH); pvSide.appendChild(pvList);
   var pvMain = el("div", "pv-main"), pvMH = el("div", "at-dh"); pvMH.innerHTML = 'Lecteur<small id="pv-pn"></small><span class="sp"></span>';
   var pvScreen = el("div", "pv-screen"); pvScreen.innerHTML = atIc("film", 40, null, 1.4) + '<span>Choisis un match à gauche</span>';
-  var pvCtl = el("div", "pv-ctl"); pvCtl.innerHTML = atIc("play", 16) + '<span class="t">0:00:00</span><span>/ 0:00:00</span><span class="ln"></span>';
+  var pvSvg = function (d, fill) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (fill ? "currentColor" : "none") + '" stroke="' + (fill ? "none" : "currentColor") + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var pvCtl = el("div", "pv-ctl2");
+  pvCtl.innerHTML = '<div class="pv-bar"><i></i></div><div class="pv-btns">' +
+    '<span title="Reculer">' + pvSvg("M11 6 5 12l6 6M19 6l-6 6 6 6") + '</span>' +
+    '<span title="Image précédente">' + pvSvg("m15 6-6 6 6 6") + '</span>' +
+    '<span title="Lecture">' + pvSvg("M7 4.5v15l12-7.5z", true) + '</span>' +
+    '<span title="Image suivante">' + pvSvg("m9 6 6 6-6 6") + '</span>' +
+    '<span title="Avancer">' + pvSvg("m13 6 6 6-6 6M5 6l6 6-6 6") + '</span>' +
+    '<span class="t">0:00:00</span><span class="d">/ 0:00:00</span><span class="sp"></span>' +
+    '<span title="Volume">' + pvSvg("M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6") + '</span>' +
+    '<span class="sd on">×1</span><span class="sd">×1,5</span><span class="sd">×2</span></div>';
   pvMain.appendChild(pvMH); pvMain.appendChild(pvScreen); pvMain.appendChild(pvCtl);
   pvBody.appendChild(pvSide); pvBody.appendChild(pvMain);
   pvView.appendChild(pvMenu); pvView.appendChild(pvTb); pvView.appendChild(pvBody);
@@ -5705,13 +5730,23 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     pvList.textContent = "";
     var th = hmThumbs();
     ms.forEach(function (m) {
-      var b = el("button", "pv-m"); b.type = "button";
+      var row = el("div", "pv-row"), b = el("button", "pv-m"); b.type = "button";
       var t = el("span", "th"); if (th[m.id]) t.style.backgroundImage = "url(" + th[m.id] + ")"; else t.innerHTML = atIc("film", 18, null, 1.5);
       var tx = el("span", "tx"); tx.appendChild(el("b", "", (m.home || "") + " – " + (m.away || "")));
       var dp = /^(\d{4})-(\d{2})-(\d{2})/.exec(m.date || "");
       tx.appendChild(el("small", "", [dp ? dp[3] + "/" + dp[2] + "/" + dp[1] : "", m.result ? m.result.home + " : " + m.result.away : "", m.tags.length + (m.tags.length > 1 ? " tags" : " tag")].filter(Boolean).join(" · ")));
       b.appendChild(t); b.appendChild(tx); b.onclick = function () { openMatch(m.id); };
-      pvList.appendChild(b);
+      var dots = el("button", "pv-dots", "⋯"); dots.type = "button"; dots.dataset.mmenu = "1"; dots.setAttribute("aria-label", "Options du match");
+      dots.onclick = function (e) {
+        e.stopPropagation();
+        var items = [];
+        if (vsMeta[m.id]) items.push(["Libérer la vidéo", function () { vsRemove(m.id).then(function () { renderProjectPage(); showToast("Vidéo retirée de l'appareil. Les tags sont conservés.", false); }); }]);
+        items.push(["Exporter (CSV)", function () { openExport(m.id); }]);
+        items.push(["Supprimer le match", function () { delMatch(m.id); renderProjectPage(); }, true]);
+        openPop(dots, items);
+      };
+      row.appendChild(b); row.appendChild(dots);
+      pvList.appendChild(row);
     });
     var add = el("button", "pv-add"); add.type = "button"; add.innerHTML = "<i>" + pvPlus + "</i>"; add.appendChild(el("span", "", "Ajouter un match")); add.onclick = pvAddMatch;
     pvList.appendChild(add);
