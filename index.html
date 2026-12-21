@@ -1725,6 +1725,10 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 #home-projects:has(#pj-form:not([hidden])) .pr-bar, #home-projects:has(#pj-form:not([hidden])) #pj-list { display: none !important; }
 #home-projects:has(#pj-form:not([hidden])) #pr-projects { min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center; }
 #home-projects:has(#pj-form:not([hidden])) #pj-form { width: min(520px, 100%); margin: 0; box-sizing: border-box; }
+/* Barre « Mes projets » bord à bord; le reste de l'écran garde sa largeur */
+#home-projects { max-width: none !important; }
+#home-projects > .pr-top { padding: 0 12px 0 8px !important; }
+#home-projects > .pr-bar, #home-projects > #pr-projects, #home-projects > #pr-matches { max-width: 1180px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
 </style>
 </head>
 <body>
