@@ -1843,6 +1843,8 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 @media (min-width: 761px) { .pv-body { grid-template-columns: var(--at-panw, 24%) minmax(0, 1fr) !important; } }
 .pv-m .th { width: min(200px, 42%) !important; height: auto !important; aspect-ratio: 16 / 9; }
 .pv-m b { font-size: 16px !important; }
+/* « Lecteur » seul, sans le petit texte gris à côté */
+#at-vn, #pv-pn { display: none !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
 </head>
