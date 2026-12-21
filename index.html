@@ -5363,7 +5363,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     ["Édition", function () { return [["Annuler", atDoUndo], ["Supprimer le clip sélectionné", function () { atClip("delete"); }, true]]; }],
     ["Affichage", function () { return [["Page Codage", function () { atSetLay("code"); }], ["Page Analyse", function () { atSetLay("ana"); }], [tlFilter.hideEmpty ? "Afficher les lignes sans tag" : "Masquer les lignes sans tag", function () { tlFilter.hideEmpty = !tlFilter.hideEmpty; renderTimeline(cur()); }], ["Plein écran vidéo", atFull]]; }],
     ["Match", function () { return atMatchItems(); }],
-    ["Codes", function () { return [["Modifier le panel", function () { openPanelEditor(); }], ["Afficher tous les codes", function () { at.hidden = {}; atSave(); renderLog(cur()); }]]; }],
+    ["Codes", function () { var l = [["Modifier le panel", function () { openPanelEditor(); }], ["Nouveau panel", function () { atNewPanel(false); }], ["Dupliquer ce panel", function () { atNewPanel(true); }], ["Renommer ce panel", atRenamePanel]]; if (atLib().items.length > 1) l.push(["Supprimer ce panel", atDeletePanel, true]); l.push(["Afficher tous les codes", function () { at.hidden = {}; atSave(); renderLog(cur()); }]); return l; }],
     ["Clips", function () { return [["Lire le clip", function () { atClip("play"); }], ["Finir le clip ici", function () { atClip("endhere"); }], [currentTag() && atIsStar(cur(), currentTag()) ? "Ne plus garder le clip" : "Garder le clip", atToggleStar], ["Couper le clip", function () { atClip("split"); }], ["Exporter le clip", function () { atClip("export"); }], ["Trier les clips du projet", atSort]]; }],
     ["Outils", function () { var m = cur(), l = [["Changer la vidéo", function () { videoAction("pick"); }], ["Capture d'image", atCapture]]; if (m && isVideo(m) && videoReady) { l.push(["Coup d'envoi ici", function () { videoAction("k1"); }]); l.push(["2e mi-temps ici", function () { videoAction("k2"); }]); } return l; }],
     ["Aide", function () { return [["Toucher un clip : le lire", function () {}], ["Toucher deux fois : le déplacer", function () {}], ["Pincer la règle : zoomer", function () {}]]; }]
@@ -5381,7 +5381,11 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 
   /* ---- Barre d'outils ---- */
   var atTop = atVM.querySelector(".topbar"), atLayBtns = [];
-  var atCombo = atBtn("at-combo", "", "Changer de match", function () { atPop(atCombo, atMatchItems()); }); atCombo.dataset.mmenu = "1";
+  var atCombo = atBtn("at-combo", "", "Changer de match", function () {
+    var m = cur(), a = atProject(), l = [];
+    (a ? pjMatches(a) : (m ? [m] : [])).forEach(function (x) { l.push([(m && x.id === m.id ? "✓  " : "     ") + x.home + " – " + x.away, function () { if (!m || x.id !== m.id) openMatch(x.id); }]); });
+    atPop(atCombo, l);
+  }); atCombo.dataset.mmenu = "1";
   var atImp = atBtn("at-b3", atIc("import", 15) + "Importer" + atIc("chevd", 11, "#CFCFCF", 2.2), null, function () { atPop(atImp, [["Changer la vidéo du match", function () { videoAction("pick"); }], ["Importer un match (fichier)", function () { showHome("projects"); var bi = $("btn-import"); if (bi) bi.click(); }]]); }); atImp.dataset.mmenu = "1";
   [atSpan("at-lab", "Match"), atCombo, atSpan("at-sep")].forEach(function (n) { atTop.appendChild(n); });
   var atMode = atSpan("at-mode");
@@ -5450,10 +5454,6 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   }
   var atPick = atBtn("at-pick", "", "Changer de panel", function () {
     var L = atLib(), items = L.items.map(function (i) { return [(i.id === L.active ? "✓  " : "     ") + i.name, function () { atSwitchPanel(i.id); }]; });
-    items.push(["+  Nouveau panel", function () { atNewPanel(false); }]);
-    items.push(["Dupliquer ce panel", function () { atNewPanel(true); }]);
-    items.push(["Renommer ce panel", atRenamePanel]);
-    if (L.items.length > 1) items.push(["Supprimer ce panel", atDeletePanel, true]);
     atPop(atPick, items);
   });
   function atPanelName() { var L = atLib(); atPick.innerHTML = "<span>" + atActive(L).name.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + "</span>" + atIc("chevd", 13); atPick.title = L.items.length + " panel" + (L.items.length > 1 ? "s" : "") + " · changer de panel"; }
