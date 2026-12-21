@@ -1888,7 +1888,8 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 #panel-host > .events > .at-dh { display: none !important; }
 #panel-host > .events { grid-template-rows: auto auto minmax(0, 1fr) !important; grid-template-areas: "grid tools" "grid hint" "grid props" !important; }
 #panel-host > .events > #event-grid { margin-top: 0 !important; }
-.pe-tabs { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; overflow-x: auto; white-space: nowrap; }
+.pe-tabs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 0 0 18px; overflow-x: auto; white-space: nowrap; }
+#panel-host { padding: 4px 4px 4px !important; }
 .pe-tabs .lab { font-size: 12px; font-weight: 600; color: #A9A9A9; margin-right: 4px; }
 .pe-tabs button { height: 28px; padding: 0 14px; border: 1px solid #444; background: #333; color: #E6E6E6; font-size: 12.5px; font-weight: 600; cursor: pointer; flex: none; }
 .pe-tabs button.on { background: #E9E9E9; border-color: #E9E9E9; color: #111; }
@@ -5698,7 +5699,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (avail <= 0) return;
     var k = Math.max(0.6, (avail + PAD_GAP) / (max * (ROW_H + PAD_GAP)));
-    if (!panelMode) padGeoSave({ k: k, rows: max });
+    if (!panelMode) { var gr = grid.getBoundingClientRect(); padGeoSave({ k: k, rows: max, top: gr.top, left: gr.left, gw: gr.width }); }
     grid.style.setProperty("--atg", (PAD_GAP * k).toFixed(2) + "px");
     grid.style.gridTemplateRows = "repeat(" + max + ", " + (ROW_H * k).toFixed(2) + "px)";
   }
@@ -5709,9 +5710,16 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   function padEditScale() {
     var grid = $("event-grid"), host = $("panel-host");
     if (!panelMode || $("view-panel").hidden) { padK = 1; grid.style.removeProperty("--atg"); return; }
-    var g = padGeo(), W = host.clientWidth - 16 - 8, H = host.clientHeight - 16;
-    var pw = g.pw || atPanW(W + 4, H - 26, 16 / 9);
-    document.documentElement.style.setProperty("--at-panw", pw + "px");
+    var g = padGeo(), W = host.clientWidth - 16 - 8, H = host.clientHeight - 16, hr = host.getBoundingClientRect();
+    /* même position et même largeur que le pad de la page de codage (bord de 1 px compris) */
+    if (g.gw) {
+      host.style.setProperty("padding-top", Math.max(4, Math.round(g.top - 1 - hr.top)) + "px", "important");
+      host.style.setProperty("padding-left", Math.max(4, Math.round(g.left - 1 - hr.left)) + "px", "important");
+      document.documentElement.style.setProperty("--at-panw", Math.round(g.gw + 2) + "px");
+    } else {
+      host.style.removeProperty("padding-top"); host.style.removeProperty("padding-left");
+      document.documentElement.style.setProperty("--at-panw", (g.pw || atPanW(W + 4, H - 26, 16 / 9)) + "px");
+    }
     var max = 0; layout().forEach(function (it) { max = Math.max(max, it.r + it.h); });
     var cs = getComputedStyle(grid), avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     var k = avail > 0 ? Math.max(0.6, (avail + PAD_GAP) / (Math.max(1, max) * (ROW_H + PAD_GAP))) : (g.k || 1);
@@ -5721,7 +5729,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   }
   window.addEventListener("resize", function () { if (panelMode) padEditScale(); });
   var peTabs = el("div", "pe-tabs");
-  $("view-panel").insertBefore(peTabs, $("panel-host"));
+  $("view-panel").querySelector(".topbar").insertBefore(peTabs, $("view-panel").querySelector(".topbar .top-actions"));
   function renderPeTabs() {
     var L = atLib(); peTabs.textContent = "";
     peTabs.appendChild(el("span", "lab", "Panels"));
