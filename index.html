@@ -1849,10 +1849,14 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 :root { --rl-r: 6px; }
 button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick,
 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
-#view-match.at #event-grid button.pb, #view-match.at #event-grid .pad-grp.filled, #event-grid button.pb, #event-grid .pad-grp.filled,
 .pj-card, .pj-new, #home-projects .pj-card, #home-projects .pj-new, .pv-m, .pv-m .th, .pj-lg, .pj-lg2,
 .dialog, .pv-dlg form, .pop, .toast, .stepper, .new-match.nm2 { border-radius: var(--rl-r) !important; }
 .chip { border-radius: 999px !important; }
+/* Grands blocs arrondis (pad de tags gardé avec ses coins d'origine) */
+#view-match.at .events, #view-match.at .board > .bottom, #view-match.at .timeline, .pv-side, .pv-main, #panel-host > .events > #event-grid { border-radius: var(--rl-r) !important; overflow: hidden; }
+#view-match.at .videobox { border-radius: var(--rl-r) var(--rl-r) 0 0 !important; overflow: hidden; }
+#view-match.at .clockbar { border-radius: 0 0 var(--rl-r) var(--rl-r) !important; }
+#view-match.at .board:not([data-mode="video"]) .clockbar { border-radius: var(--rl-r) !important; }
 .pop button, .at-mode button { border-radius: calc(var(--rl-r) - 2px) !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
