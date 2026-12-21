@@ -1664,6 +1664,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 .hm-th.none { display: grid; place-items: center; color: #8F8F8F; font-weight: 700; font-size: 13px; padding: 10px; text-align: center; }
 #home-menu.hm { display: flex !important; flex-direction: column; place-items: stretch !important; min-height: 100vh !important; background: #252525 !important; font-family: 'Open Sans', -apple-system, Arial, sans-serif; color: #E8E8E8; }
 #view-home:has(#home-menu.hm:not([hidden])) { background: #252525 !important; }
+#view-home:has(#home-menu.hm:not([hidden]))::before { display: none !important; content: none !important; }
 body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #252525 !important; }
 .hm-band { height: 28px; flex: none; display: flex; align-items: center; padding: 0 12px; background: #E9E9E9; color: #111; font: 700 12.5px 'Open Sans', -apple-system, Arial, sans-serif; letter-spacing: .04em; }
 .hm-tb { height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2D2D2D; border-bottom: 1px solid #1A1A1A; }
