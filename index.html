@@ -3876,7 +3876,10 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   document.querySelector(".pr-seg").addEventListener("click", function (e) { var b = e.target.closest("[data-prtab]"); if (!b) return; prTab = b.dataset.prtab; $("pj-form").hidden = true; renderPrTabs(); });
   $("pr-new").addEventListener("click", function () { if (prTab === "projects") openPjForm(null); else showHome("new"); });
 
-  $("btn-back").addEventListener("click", function () { showHome("projects"); });
+  $("btn-back").addEventListener("click", function () {
+    var m = cur(), a = m && !panelMode ? ((pjId && pjDoc() && (pjDoc().matchIds || []).indexOf(m.id) >= 0) ? pjDoc() : pjOf(m.id)) : null;
+    if (a) openProjectPage(a.id); else showHome("projects");
+  });
 
   /* ============ Projets : plusieurs matchs, onglets, page Trier ============ */
   var pjId = null, pjEditing = null;
