@@ -1845,6 +1845,15 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-m b { font-size: 16px !important; }
 /* « Lecteur » seul, sans le petit texte gris à côté */
 #at-vn, #pv-pn { display: none !important; }
+/* Coins arrondis partout (comme Codage / Exporter) : une seule variable */
+:root { --rl-r: 6px; }
+button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick,
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+#view-match.at #event-grid button.pb, #view-match.at #event-grid .pad-grp.filled, #event-grid button.pb, #event-grid .pad-grp.filled,
+.pj-card, .pj-new, #home-projects .pj-card, #home-projects .pj-new, .pv-m, .pv-m .th, .pj-lg, .pj-lg2,
+.dialog, .pv-dlg form, .pop, .toast, .stepper, .new-match.nm2 { border-radius: var(--rl-r) !important; }
+.chip { border-radius: 999px !important; }
+.pop button, .at-mode button { border-radius: calc(var(--rl-r) - 2px) !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
 </head>
