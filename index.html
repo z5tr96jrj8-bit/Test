@@ -5657,7 +5657,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   pvMenu.appendChild(atSpan("r", "Version beta"));
   var pvTb = el("div", "pv-tb");
   var pvCombo = atBtn("at-combo", "", "Changer de match", function () { atPop(pvCombo, pvMatchItems()); }); pvCombo.dataset.mmenu = "1";
-  [atBtn("at-tbtn ic", pvArrow, "Retour à Mes projets", function () { showHome("projects"); }), atSpan("at-sep"), atSpan("at-lab", "Projet"), pvCombo, atSpan("at-flex"),
+  [atBtn("at-tbtn ic", pvArrow, "Retour à l'accueil", function () { showHome("menu"); }), atSpan("at-sep"), atSpan("at-lab", "Projet"), pvCombo, atSpan("at-flex"),
    atBtn("at-b3", atIc("pencil", 15) + "Modifier", "Modifier le nom ou le logo", pvEdit),
    atBtn("at-b3 br", pvPlus.replace(/22/g, "15") + "Ajouter un match", null, pvAddMatch)].forEach(function (n) { pvTb.appendChild(n); });
   var pvBody = el("div", "pv-body");
