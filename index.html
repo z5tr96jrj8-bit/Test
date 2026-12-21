@@ -1974,7 +1974,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   </div>
 
   <div id="home-new" hidden>
-  <button class="btn icon-btn home-back" type="button" data-home="menu" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+  <button class="btn icon-btn home-back" type="button" data-home="menu" aria-label="Retour à l'accueil" title="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
   <form class="new-match nm2" id="new-match" autocomplete="off">
     <h2>Nouveau match</h2>
     <div class="nm-vs">
@@ -2002,7 +2002,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 
   <div id="home-projects" hidden>
   <div class="pr-top">
-    <button class="btn icon-btn home-back" type="button" data-home="menu" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+    <button class="btn icon-btn home-back" type="button" data-home="menu" aria-label="Retour à l'accueil" title="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <h2 class="pr-h">Mes projets</h2>
     <span class="pr-sync" id="pr-sync"></span>
     <div class="pr-more-wrap">
@@ -2403,7 +2403,18 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 
   /* Pupitre libre : chaque bouton a une place (colonne c, ligne r) et une taille (w, h) sur une grille de 12 colonnes. */
   var COLS = 48, ROW_H = 4, PAD_GAP = 2, MAX_ROW = 600;
-  var padK = 1; function padRowH() { return ROW_H * padK; } function padGapP() { return PAD_GAP * padK; }
+  var padK = 1;
+  /* Placement fin : chaque case du pupitre est coupée en 4 à l'affichage (fx, fy, fw, fh = quarts de case en plus), pour glisser par petits crans sans changer le format enregistré. */
+  var FINE = 4;
+  function fC(it) { return it.c * FINE + (it.fx || 0); } function fR(it) { return it.r * FINE + (it.fy || 0); }
+  function fW(it) { return it.w * FINE + (it.fw || 0); } function fH(it) { return it.h * FINE + (it.fh || 0); }
+  function setFC(it, v) { it.c = Math.floor(v / FINE); it.fx = v - it.c * FINE; } function setFR(it, v) { it.r = Math.floor(v / FINE); it.fy = v - it.r * FINE; }
+  function setFW(it, v) { it.w = Math.floor(v / FINE); it.fw = v - it.w * FINE; } function setFH(it, v) { it.h = Math.floor(v / FINE); it.fh = v - it.h * FINE; }
+  function padPlace(node, it) {
+    node.style.gridColumn = (fC(it) + 1) + " / span " + fW(it);
+    node.style.gridRow = (fR(it) + 1) + " / span " + fH(it);
+    node.style.setProperty("margin", "var(--atm, 1px)", "important");
+  }
   var C_HOME = "#24408A", C_AWAY = "#DC3C41", C_FLAG = "#EAB308";
   var PRESETS = [["#24408A", "Bleu"], ["#DC3C41", "Rouge"], ["#1F7A4D", "Vert"], ["#EAB308", "Jaune"], ["#E8730C", "Orange"], ["#7C3AED", "Violet"], ["#334155", "Gris"], ["#F1F5F9", "Blanc"]];
   var NAMED = { blue: "#24408A", red: "#DC3C41", white: "#F1F5F9", grey: "#334155", yellow: "#EAB308", green: "#1F7A4D" };
@@ -2485,19 +2496,22 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
       var w = clampInt(b.w, 1, COLS, 6), c = clampInt(b.c, 0, COLS - 1, 0);
       if (c + w > COLS) c = COLS - w;
       var it = { id: id, type: b.type === "label" ? "label" : "button", label: b.label.slice(0, 30), c: c, r: clampInt(b.r, 0, MAX_ROW, 0), w: w, h: clampInt(b.h, 1, 200, 1) };
+      it.fx = c + w < COLS ? clampInt(b.fx, 0, FINE - 1, 0) : 0; it.fy = clampInt(b.fy, 0, FINE - 1, 0);
+      it.fw = c + w < COLS ? clampInt(b.fw, 0, FINE - 1, 0) : 0; it.fh = clampInt(b.fh, 0, FINE - 1, 0);
+      if (fC(it) + fW(it) > COLS * FINE) { it.fx = 0; it.fw = 0; }
       it.bw = clampInt(b.bw, 0, 8, 0);
       it.dur = "";
       it.pre = typeof b.pre === "number" ? clampInt(b.pre, 0, 60, DEF_PRE) : null;
       it.post = typeof b.post === "number" ? clampInt(b.post, 0, 60, DEF_POST) : null;
       it.pat = isPat(b.pat) ? b.pat : (PAT_OLD[b.pat] || "none");
-      it.bd = isHex(b.bd) ? b.bd.toUpperCase() : "";
+      it.bd = isHex(b.bd) ? b.bd.toUpperCase() : (b.bd === "none" ? "none" : "");
       if (it.type === "label") it.color = isHex(b.color) ? b.color.toUpperCase() : "";
       if (it.type === "button") {
         it.key = typeof b.key === "string" && b.key ? b.key.slice(0, 48) : id;
         it.team = b.team === "away" ? "away" : "home";
         it.flag = it.key === FLAG_EVENT.id;
         it.color = isHex(b.color) ? b.color.toUpperCase() : (NAMED[b.color] || (it.flag ? C_FLAG : teamColor(it.team)));
-        it.res = (Array.isArray(b.res) ? b.res : []).filter(function (x) { return typeof x === "string" && x.trim(); }).slice(0, 4).map(function (x) { return x.trim().slice(0, 20); });
+        it.res = (Array.isArray(b.res) ? b.res : []).filter(function (x) { return typeof x === "string" && x.trim(); }).slice(0, 6).map(function (x) { return x.trim().slice(0, 20); });
       }
       out.push(it);
     });
@@ -3338,13 +3352,14 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
         if (!padEdit) node.disabled = !canTag;
       }
       node.dataset.item = it.id;
-      node.style.gridColumn = (it.c + 1) + " / span " + it.w;
-      node.style.gridRow = (it.r + 1) + " / span " + it.h;
+      padPlace(node, it);
       if (padEdit && it.id === padSel) { node.classList.add("sel"); node.appendChild(el("span", "rs")); }
       grid.appendChild(node);
-      maxRow = Math.max(maxRow, it.r + it.h);
+      maxRow = Math.max(maxRow, fR(it) + fH(it));
     });
-    grid.style.gridTemplateRows = "repeat(" + (maxRow + (padEdit ? 12 : 0)) + ", " + ROW_H + "px)";
+    grid.style.setProperty("grid-template-columns", "repeat(" + (COLS * FINE) + ", minmax(0, 1fr))", "important");
+    grid.style.setProperty("gap", "0px", "important");
+    grid.style.gridTemplateRows = "repeat(" + (maxRow + (padEdit ? 12 * FINE : 0)) + ", " + ((ROW_H + PAD_GAP) / FINE) + "px)";
     $("pad-tools").hidden = !padEdit; $("pad-edit-hint").hidden = !padEdit;
     $("btn-panel").textContent = padEdit ? "Terminer" : "Modifier les boutons";
     $("btn-panel").classList.toggle("primary", padEdit);
@@ -5041,10 +5056,9 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   function cellAt(e) {
     var grid = $("event-grid"), rect = grid.getBoundingClientRect();
     var cw = (rect.width - PAD_GAP * (COLS - 1)) / COLS;
-    var cs = getComputedStyle(grid), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0;
-    var g = padK === 1 ? PAD_GAP : padGapP(), x0 = padK === 1 ? rect.left : rect.left + pl, y0 = padK === 1 ? rect.top : rect.top + pt - grid.scrollTop;
-    cw = padK === 1 ? cw : (rect.width - pl - pr - g * (COLS - 1)) / COLS;
-    return { c: Math.floor((e.clientX - x0) / (cw + g)), r: Math.floor((e.clientY - y0) / (padRowH() + g)) };
+    var cs = getComputedStyle(grid), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0, bl = parseFloat(cs.borderLeftWidth) || 0, bt = parseFloat(cs.borderTopWidth) || 0;
+    var px = (grid.clientWidth - pl - pr) / (COLS * FINE), py = (ROW_H + PAD_GAP) * padK / FINE;
+    return { c: Math.floor((e.clientX - rect.left - bl - pl) / px), r: Math.floor((e.clientY - rect.top - bt - pt + grid.scrollTop) / py) };
   }
   $("event-grid").addEventListener("pointerdown", function (e) {
     if (!padEdit) return;
@@ -5053,7 +5067,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var it = itemById(node.dataset.item); if (!it) return;
     if (e.pointerType !== "mouse" && it.id !== padSel) return;
     var cell = cellAt(e);
-    drag = { it: it, node: node, mode: e.target.classList.contains("rs") ? "resize" : "move", dc: cell.c - it.c, dr: cell.r - it.r, sx: e.clientX, sy: e.clientY, moved: false, origin: { r: it.r, h: it.h }, slop: e.pointerType === "mouse" ? 8 : 14 };
+    drag = { it: it, node: node, mode: e.target.classList.contains("rs") ? "resize" : "move", dc: cell.c - fC(it), dr: cell.r - fR(it), sx: e.clientX, sy: e.clientY, moved: false, origin: { r: it.r, h: it.h }, slop: e.pointerType === "mouse" ? 8 : 14 };
     try { node.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
@@ -5064,16 +5078,15 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var it = drag.it, cell = cellAt(e);
     drag.cell = cell;
     if (drag.mode === "move") {
-      it.c = Math.min(COLS - it.w, Math.max(0, cell.c - drag.dc));
-      it.r = Math.min(MAX_ROW, Math.max(0, cell.r - drag.dr));
+      setFC(it, Math.min(COLS * FINE - fW(it), Math.max(0, cell.c - drag.dc)));
+      setFR(it, Math.min(MAX_ROW * FINE, Math.max(0, cell.r - drag.dr)));
     } else {
-      it.w = Math.min(COLS - it.c, Math.max(it.type === "label" ? 8 : 4, cell.c - it.c + 1));
-      it.h = Math.min(200, Math.max(3, cell.r - it.r + 1));
+      setFW(it, Math.min(COLS * FINE - fC(it), Math.max((it.type === "label" ? 8 : 4) * FINE, cell.c - fC(it) + 1)));
+      setFH(it, Math.min(200 * FINE, Math.max(3 * FINE, cell.r - fR(it) + 1)));
     }
-    drag.node.style.gridColumn = (it.c + 1) + " / span " + it.w;
-    drag.node.style.gridRow = (it.r + 1) + " / span " + it.h;
-    var grid = $("event-grid"), need = it.r + it.h + 12, have = grid.style.gridTemplateRows.match(/repeat\((\d+)/);
-    if (!have || +have[1] < need) grid.style.gridTemplateRows = "repeat(" + need + ", " + padRowH() + "px)";
+    padPlace(drag.node, it);
+    var grid = $("event-grid"), need = fR(it) + fH(it) + 12 * FINE, have = grid.style.gridTemplateRows.match(/repeat\((\d+),\s*([\d.]+)px/);
+    if (have && +have[1] < need) grid.style.gridTemplateRows = "repeat(" + need + ", " + have[2] + "px)";
   });
   /* Posé dans un vide trop étroit entre deux éléments : le bouton prend la largeur du vide au lieu de chevaucher. */
   function overlaps(a, b) { return a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h; }
@@ -5095,7 +5108,10 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var m = cur();
     padSel = drag.it.id;
     var moved = drag.moved;
-    if (moved) { if (drag.mode === "move" && drag.cell) fitToGap(drag.it, drag.cell.c); commitLayout(); }
+    if (moved) {
+      if (drag.mode === "move" && drag.cell) { var c0 = drag.it.c, w0 = drag.it.w; fitToGap(drag.it, Math.floor(drag.cell.c / FINE)); if (drag.it.c !== c0 || drag.it.w !== w0) { drag.it.fx = 0; drag.it.fw = 0; } }
+      commitLayout();
+    }
     drag = null;
     if (m) { renderEvents(m); if (moved) renderLog(m); }
   }
@@ -5813,13 +5829,18 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   /* Même rendu que la première interface (lignes de 4 px + 2 px d'écart), agrandi d'un seul facteur pour remplir la hauteur */
   function atScalePad() {
     var grid = $("event-grid"); if (!grid.classList.contains("at-fill")) return;
-    var max = +grid.dataset.rows || 1, cs = getComputedStyle(grid);
-    var avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var max = +grid.dataset.rows || FINE;
+    var avail = grid.clientHeight - 16;
     if (avail <= 0) return;
-    var k = Math.max(0.6, (avail + PAD_GAP) / (max * (ROW_H + PAD_GAP)));
+    var k = Math.max(0.6, (avail + PAD_GAP) / (max / FINE * (ROW_H + PAD_GAP)));
     if (!panelMode) { var gr = grid.getBoundingClientRect(); padGeoSave({ k: k, rows: max, top: gr.top, left: gr.left, gw: gr.width }); }
-    grid.style.setProperty("--atg", (PAD_GAP * k).toFixed(2) + "px");
-    grid.style.gridTemplateRows = "repeat(" + max + ", " + (ROW_H * k).toFixed(2) + "px)";
+    padScaleGrid(grid, k, max);
+  }
+  /* Lignes fines de 1,5k px, marge k autour de chaque bouton (= l'ancien écart de 2k), bord intérieur 8 px : même rendu qu'avant. */
+  function padScaleGrid(grid, k, rows) {
+    grid.style.setProperty("--atm", (PAD_GAP * k / 2).toFixed(3) + "px");
+    grid.style.setProperty("padding", Math.max(0, 8 - PAD_GAP * k / 2).toFixed(3) + "px", "important");
+    grid.style.gridTemplateRows = "repeat(" + rows + ", " + ((ROW_H + PAD_GAP) * k / FINE).toFixed(3) + "px)";
   }
   if (window.ResizeObserver) new ResizeObserver(function () { atScalePad(); if (panelMode) padEditScale(); }).observe($("event-grid"));
   /* Géométrie du pad de la page de codage, reprise telle quelle dans « Modifier le panel » */
@@ -5827,7 +5848,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   function padGeoSave(o) { try { var g = padGeo(); g.w = window.innerWidth; g.h = window.innerHeight; for (var k in o) g[k] = o[k]; localStorage.setItem("rl-padgeo", JSON.stringify(g)); } catch (e) {} }
   function padEditScale() {
     var grid = $("event-grid"), host = $("panel-host");
-    if (!panelMode || $("view-panel").hidden) { padK = 1; grid.style.removeProperty("--atg"); return; }
+    if (!panelMode || $("view-panel").hidden) { padK = 1; return; }
     var g = padGeo(), W = host.clientWidth - 16 - 8, H = host.clientHeight - 16, hr = host.getBoundingClientRect();
     /* même position et même largeur que le pad de la page de codage (bord de 1 px compris) */
     if (g.gw) {
@@ -5838,12 +5859,11 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
       host.style.removeProperty("padding-top"); host.style.removeProperty("padding-left");
       document.documentElement.style.setProperty("--at-panw", (g.pw || atPanW(W + 4, H - 26, 16 / 9)) + "px");
     }
-    var max = 0; layout().forEach(function (it) { max = Math.max(max, it.r + it.h); });
-    var cs = getComputedStyle(grid), avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    var k = avail > 0 ? Math.max(0.6, (avail + PAD_GAP) / (Math.max(1, max) * (ROW_H + PAD_GAP))) : (g.k || 1);
+    var max = 0; layout().forEach(function (it) { max = Math.max(max, fR(it) + fH(it)); });
+    var avail = grid.clientHeight - 16;
+    var k = avail > 0 ? Math.max(0.6, (avail + PAD_GAP) / (Math.max(FINE, max) / FINE * (ROW_H + PAD_GAP))) : (g.k || 1);
     padK = k;
-    grid.style.setProperty("--atg", (PAD_GAP * k).toFixed(2) + "px");
-    grid.style.gridTemplateRows = "repeat(" + (max + 12) + ", " + (ROW_H * k).toFixed(2) + "px)";
+    padScaleGrid(grid, k, max + 12 * FINE);
   }
   window.addEventListener("resize", function () { if (panelMode) padEditScale(); });
   var peTabs = el("div", "pe-tabs");
@@ -5869,7 +5889,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     if (padEdit) { grid.classList.remove("at-fill"); return; }
     /* le panel occupe toute la hauteur : les lignes vides disparaissent, les autres se partagent la place */
     var used = [], max = 0;
-    layout().forEach(function (it) { for (var r = it.r; r < it.r + it.h; r++) used[r] = 1; max = Math.max(max, it.r + it.h); });
+    layout().forEach(function (it) { max = Math.max(max, fR(it) + fH(it)); });
     grid.classList.add("at-fill"); grid.dataset.rows = max;
     atResRow(); atScalePad(); requestAnimationFrame(atScalePad);
   };
