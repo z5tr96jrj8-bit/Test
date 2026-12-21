@@ -1737,6 +1737,31 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pj-form .pj-namebox, .pj-form #pj-matchbox, .pj-form .actions { grid-column: 2; }
 .pj-form .actions { margin-top: 0; gap: 8px; }
 .pj-form .actions .btn { min-height: 0 !important; height: auto !important; padding: 5px 10px !important; font-size: 12px !important; line-height: 1.4; }
+/* ===== Page projet (après « Créer le projet ») : look de la page de codage, colonne Matchs à la place du pad ===== */
+#view-project { display: flex; flex-direction: column; height: 100vh; background: #252525; color: #E6E6E6; font: 12px/1.25 'Open Sans', -apple-system, Arial, sans-serif; }
+#view-project[hidden] { display: none !important; }
+#view-project button { font-family: inherit; }
+#view-project svg { flex: none; }
+.pv-tb { height: 38px; flex: none; background: #2D2D2D; border-bottom: 1px solid #151515; display: flex; align-items: center; padding: 0 6px; gap: 2px; white-space: nowrap; }
+.pv-tb .at-combo img { width: 18px; height: 18px; object-fit: contain; border-radius: 2px; }
+.pv-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 32.5%) minmax(0, 1fr); gap: 4px; padding: 4px; }
+.pv-side, .pv-main { min-height: 0; display: flex; flex-direction: column; background: #2B2B2B; border: 1px solid #141414; }
+.pv-list { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.pv-add { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 12px 12px; border: 0; background: transparent; color: #A9A9A9; font-size: 12px; cursor: pointer; }
+.pv-add i { width: 44px; height: 44px; border-radius: 50%; background: #3F3F3F; color: #F1F1F1; display: grid; place-items: center; }
+.pv-add:hover i, .pv-add:active i { background: #555; }
+.pv-m { display: flex; align-items: center; gap: 10px; padding: 6px; border: 0; border-radius: 3px; background: #333; color: #F0F0F0; text-align: left; cursor: pointer; width: 100%; }
+.pv-m:hover, .pv-m:active { background: #3C3C3C; }
+.pv-m .th { width: 96px; height: 54px; flex: none; border-radius: 2px; background: #1E1E1E center/cover no-repeat; display: grid; place-items: center; color: #6A6A6A; }
+.pv-m .tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pv-m b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-m small { color: #A9A9A9; font-size: 11.5px; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.pv-screen { flex: 1; min-height: 0; margin: 4px; background: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #4E4E4E; }
+.pv-screen span { color: #7A7A7A; font-size: 12.5px; }
+.pv-ctl { height: 40px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; color: #6A6A6A; border-top: 1px solid #1E1E1E; }
+.pv-ctl .t { font-family: 'JetBrains Mono', ui-monospace, monospace; background: #1A1A1A; color: #8A8A8A; padding: 3px 8px; border-radius: 3px; }
+.pv-ctl .ln { flex: 1; height: 3px; background: #3A3A3A; border-radius: 2px; }
+@media (max-width: 760px) { .pv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .at-lab { display: none; } }
 </style>
 </head>
 <body>
@@ -1887,6 +1912,8 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 </div>
 
 <!-- ================= Match ================= -->
+<div id="view-project" hidden></div>
+
 <div class="wrap" id="view-match" hidden>
   <div class="topbar">
     <button class="btn icon-btn" id="btn-back" type="button" aria-label="Retour à mes projets" title="Mes projets"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -3905,7 +3932,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     e.preventDefault();
     var ids = [].slice.call($("pj-checks").querySelectorAll("input:checked")).map(function (c) { return c.value; });
     var name = $("pj-name").value.trim();
-    var a = pjEditing && pjDoc(pjEditing);
+    var a = pjEditing && pjDoc(pjEditing), pjWasNew = !a;
     if (a) {
       var keep = (a.matchIds || []).filter(function (id) { return ids.indexOf(id) >= 0; });
       ids.forEach(function (id) { if (keep.indexOf(id) < 0) keep.push(id); });
@@ -3922,7 +3949,8 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     $("pj-form").hidden = true; pjEditing = null;
     pjId = a.id;
     var first = pjMatches(a)[0];
-    if (first) openMatch(first.id);
+    if (pjWasNew) openProjectPage(a.id);
+    else if (first) openMatch(first.id);
     else { renderHome(); showToast("Projet créé. Ajoute-lui des matchs avec « Nouveau match », en choisissant ce projet.", false); }
   });
   function delProject(id) {
@@ -3936,7 +3964,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.pnew) { openPjForm(null); return; }
     if (b.dataset.pmenu) { var id = b.dataset.pmenu; openPop(b, [["Modifier", function () { openPjForm(pjDoc(id)); }], ["Supprimer le projet", function () { delProject(id); }, true]]); return; }
-    if (b.dataset.popen) { var a = pjDoc(b.dataset.popen); if (!a) return; pjId = a.id; var ms = pjMatches(a); var last = ms.filter(function (m) { return m.id === a.last; })[0] || ms[0]; if (last) openMatch(last.id); else openPjForm(a); }
+    if (b.dataset.popen) { var a = pjDoc(b.dataset.popen); if (!a) return; openProjectPage(a.id); }
     else if (b.dataset.pedit) openPjForm(pjDoc(b.dataset.pedit));
     else if (b.dataset.pdel) {
       var p = matches[b.dataset.pdel]; if (!p) return;
@@ -5574,6 +5602,75 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   var hmShowHome = showHome;
   showHome = function (screen) { if (!$("view-match").hidden && cur()) hmGrab(); hmShowHome(screen); if (homeScreen === "menu") renderHm(); };
   if (!$("view-home").hidden && homeScreen === "menu") renderHm();
+
+  /* ---------- Page projet : look de la page de codage, colonne « Matchs » + bouton « Ajouter un match » à la place du pad ---------- */
+  var pvView = $("view-project");
+  var pvArrow = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+  var pvPlus = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function pvAddMatch() { var a = pjDoc(); if (!a) return; showHome("new"); $("f-proj").value = a.id; }
+  function pvEdit() { var a = pjDoc(); if (!a) return; showHome("projects"); openPjForm(a); }
+  function pvMatchItems() {
+    var a = pjDoc(), l = []; if (!a) return l;
+    pjMatches(a).forEach(function (m) { l.push([m.home + " – " + m.away, function () { openMatch(m.id); }]); });
+    l.push(["Ajouter un match", pvAddMatch]);
+    return l;
+  }
+  var pvMenus = [
+    ["Fichier", function () { return [["Accueil", function () { showHome("menu"); }], ["Mes projets", function () { showHome("projects"); }], ["Ajouter un match", pvAddMatch]]; }],
+    ["Édition", function () { return [["Modifier le nom ou le logo", pvEdit]]; }],
+    ["Match", pvMatchItems],
+    ["Aide", function () { return [["Touche un match à gauche pour l'ouvrir", function () {}], ["Touche + pour ajouter un match", function () {}]]; }]
+  ];
+  var pvMenu = el("div", "at-menu");
+  pvMenus.forEach(function (mn) { var b = atBtn("", mn[0], null, function () { atPop(b, mn[1]()); }); b.dataset.mmenu = "1"; pvMenu.appendChild(b); });
+  pvMenu.appendChild(atSpan("r", "Version beta"));
+  var pvTb = el("div", "pv-tb");
+  var pvCombo = atBtn("at-combo", "", "Changer de match", function () { atPop(pvCombo, pvMatchItems()); }); pvCombo.dataset.mmenu = "1";
+  [atBtn("at-tbtn ic", pvArrow, "Retour à Mes projets", function () { showHome("projects"); }), atSpan("at-sep"), atSpan("at-lab", "Projet"), pvCombo, atSpan("at-flex"),
+   atBtn("at-b3", atIc("pencil", 15) + "Modifier", "Modifier le nom ou le logo", pvEdit),
+   atBtn("at-b3 br", pvPlus.replace(/22/g, "15") + "Ajouter un match", null, pvAddMatch)].forEach(function (n) { pvTb.appendChild(n); });
+  var pvBody = el("div", "pv-body");
+  var pvSide = el("div", "pv-side"), pvSH = el("div", "at-dh"); pvSH.innerHTML = 'Matchs<small id="pv-n"></small><span class="sp"></span>';
+  var pvList = el("div", "pv-list"); pvSide.appendChild(pvSH); pvSide.appendChild(pvList);
+  var pvMain = el("div", "pv-main"), pvMH = el("div", "at-dh"); pvMH.innerHTML = 'Lecteur<small id="pv-pn"></small><span class="sp"></span>';
+  var pvScreen = el("div", "pv-screen"); pvScreen.innerHTML = atIc("film", 40, null, 1.4) + '<span>Choisis un match à gauche</span>';
+  var pvCtl = el("div", "pv-ctl"); pvCtl.innerHTML = atIc("play", 16) + '<span class="t">0:00:00</span><span>/ 0:00:00</span><span class="ln"></span>';
+  pvMain.appendChild(pvMH); pvMain.appendChild(pvScreen); pvMain.appendChild(pvCtl);
+  pvBody.appendChild(pvSide); pvBody.appendChild(pvMain);
+  pvView.appendChild(pvMenu); pvView.appendChild(pvTb); pvView.appendChild(pvBody);
+  function renderProjectPage() {
+    var a = pjDoc(); if (!a) { showHome("projects"); return; }
+    var ms = pjMatches(a);
+    pvCombo.innerHTML = ""; if (a.logo) { var lg = el("img"); lg.src = a.logo; lg.alt = ""; pvCombo.appendChild(lg); }
+    pvCombo.appendChild(el("b", "", a.name)); pvCombo.appendChild(el("span", "s", ms.length + (ms.length > 1 ? " matchs" : " match")));
+    pvCombo.insertAdjacentHTML("beforeend", atIc("chevd", 11, "#CFCFCF", 2.2));
+    $("pv-n").textContent = String(ms.length); $("pv-pn").textContent = a.name;
+    pvList.textContent = "";
+    var add = el("button", "pv-add"); add.type = "button"; add.innerHTML = "<i>" + pvPlus + "</i>"; add.appendChild(el("span", "", "Ajouter un match")); add.onclick = pvAddMatch;
+    pvList.appendChild(add);
+    var th = hmThumbs();
+    ms.forEach(function (m) {
+      var b = el("button", "pv-m"); b.type = "button";
+      var t = el("span", "th"); if (th[m.id]) t.style.backgroundImage = "url(" + th[m.id] + ")"; else t.innerHTML = atIc("film", 18, null, 1.5);
+      var tx = el("span", "tx"); tx.appendChild(el("b", "", (m.home || "") + " – " + (m.away || "")));
+      var dp = /^(\d{4})-(\d{2})-(\d{2})/.exec(m.date || "");
+      tx.appendChild(el("small", "", [dp ? dp[3] + "/" + dp[2] + "/" + dp[1] : "", m.tags.length + (m.tags.length > 1 ? " tags" : " tag")].filter(Boolean).join(" · ")));
+      b.appendChild(t); b.appendChild(tx); b.onclick = function () { openMatch(m.id); };
+      pvList.appendChild(b);
+    });
+  }
+  function openProjectPage(id) {
+    if (!pjDoc(id)) return;
+    showHome("projects");
+    pjId = id;
+    $("view-home").hidden = true; pvView.hidden = false;
+    renderProjectPage();
+    window.scrollTo(0, 0);
+  }
+  var pvShowHome = showHome;
+  showHome = function (screen) { pvView.hidden = true; pvShowHome(screen); };
+  var pvOpenMatch = openMatch;
+  openMatch = function (id) { pvView.hidden = true; return pvOpenMatch.apply(this, arguments); };
 
 })();
 </script>
