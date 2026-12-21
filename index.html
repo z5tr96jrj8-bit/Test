@@ -1857,6 +1857,61 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 #view-match.at .videobox { border-radius: var(--rl-r) var(--rl-r) 0 0 !important; overflow: hidden; }
 #view-match.at .clockbar { border-radius: 0 0 var(--rl-r) var(--rl-r) !important; }
 #view-match.at .board:not([data-mode="video"]) .clockbar { border-radius: var(--rl-r) !important; }
+/* Modifier le panel : copie exacte du pad de la page de codage (même largeur, mêmes boutons, même échelle) */
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled { font-size: 13.5px !important; line-height: 15px !important; }
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled {
+  position: relative; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important;
+  border-radius: 0 !important; box-shadow: none !important; padding: 0 6px !important; overflow: hidden;
+  font-size: 12px !important; font-weight: 600 !important; line-height: 13px !important; letter-spacing: 0 !important; text-transform: none !important; }
+#panel-host #event-grid button.pb span:not(.rs), #panel-host #event-grid .pad-grp span { text-shadow: none !important; text-transform: none !important; letter-spacing: 0 !important; font-size: inherit !important; }
+#panel-host #event-grid button.pb:disabled { opacity: .55; }
+#panel-host #event-grid .pad-grp:not(.filled) { display: flex; align-items: flex-end; justify-content: flex-start; font-size: 10px !important; color: #BDBDBD !important; letter-spacing: .03em !important; text-transform: none !important; margin: 0 !important; }
+#panel-host #event-grid button.pb { padding: 0 14px !important; }
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled {
+  border-radius: 3px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 14px !important; font-weight: 700 !important; line-height: 1.12 !important; letter-spacing: .01em !important; text-transform: uppercase !important; padding: 2px 8px !important; }
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled { font-size: 14px !important; line-height: 1.12 !important; }
+#panel-host #event-grid button.pb span:not(.rs), #panel-host #event-grid .pad-grp.filled span { text-transform: uppercase !important; text-shadow: 0 1px 2px rgba(0,0,0,.35) !important; }
+#panel-host #event-grid button.pb.c-white span:not(.rs) { text-shadow: none !important; }
+#panel-host #event-grid .at-n { display: none !important; }
+#panel-host #event-grid .pad-grp:not(.filled) { text-transform: uppercase !important; letter-spacing: .08em !important; font-size: 10.5px !important; }
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled { font-weight: 650 !important; font-size: 13.5px !important; }
+#panel-host #event-grid > button.pb, #panel-host #event-grid > .pad-grp.filled { margin: 1.5px !important; }
+#panel-host #event-grid .pad-grp:not(.filled) { justify-content: center !important; align-items: flex-end !important; padding-bottom: 2px !important; }
+#panel-host #event-grid .pad-grp:not(.filled) span { text-transform: uppercase !important; letter-spacing: .08em !important; font-size: 10.5px !important; color: #BDBDBD; }
+#panel-host #event-grid button.pb, #panel-host #event-grid .pad-grp.filled { font-size: 12.5px !important; line-height: 14px !important; }
+#panel-host > .events > #event-grid { padding: 8px !important; gap: var(--atg, 2px) !important; background: #3A3A3A !important; overflow-y: auto; overflow-x: hidden; }
+#panel-host #event-grid > button.pb, #panel-host #event-grid > .pad-grp { margin: 0 !important; min-height: 0 !important; height: auto !important; }
+/* Modifier le panel : onglets des panels, plus de ligne d'aide ni d'en-tête « Panel · N codes · Mon panel » */
+#view-panel > .panel-note { display: none !important; }
+#panel-host > .events > .at-dh { display: none !important; }
+#panel-host > .events { grid-template-rows: auto auto minmax(0, 1fr) !important; grid-template-areas: "grid tools" "grid hint" "grid props" !important; }
+#panel-host > .events > #event-grid { margin-top: 0 !important; }
+.pe-tabs { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 8px 0; overflow-x: auto; white-space: nowrap; }
+.pe-tabs .lab { font-size: 12px; font-weight: 600; color: #A9A9A9; margin-right: 4px; }
+.pe-tabs button { height: 28px; padding: 0 14px; border: 1px solid #444; background: #333; color: #E6E6E6; font-size: 12.5px; font-weight: 600; cursor: pointer; flex: none; }
+.pe-tabs button.on { background: #E9E9E9; border-color: #E9E9E9; color: #111; }
+.pe-tabs button.new { background: transparent; border: 1.5px dashed #5A5A5A; color: #BDBDBD; }
+.pe-tabs button.new:hover { color: #fff; border-color: #8A8A8A; }
+#panel-host .cur-box { flex: none; margin: 0 !important; padding: 0 8px 8px !important; border: 0 !important; background: #3A3A3A; }
+#panel-host .cur-box > .cur-line { display: none !important; }
+#panel-host .results { display: flex !important; gap: 4px; margin: 0 !important; flex-wrap: nowrap; }
+#panel-host .results button { flex: 1; min-width: 0; height: 38px; min-height: 0 !important; border: 0 !important; border-radius: 0 !important; background: #555; color: #fff; font-size: 12px !important; font-weight: 600; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel-host .results button:nth-child(4n+1) { background: #2ECC71; color: #06170D; }
+#panel-host .results button:nth-child(4n+2) { background: #F4433C; color: #fff; }
+#panel-host .results button:nth-child(4n+3) { background: #FFD23F; color: #231A00; }
+#panel-host .results button[aria-pressed="true"] { box-shadow: 0 0 0 2px #FFE100; position: relative; z-index: 1; }
+#panel-host .results button:disabled { opacity: .35; }
+#panel-host .results .cur-empty { display: none; }
+#panel-host .cur-box { padding: 0 10px 10px !important; }
+#panel-host .results { gap: 5px !important; }
+#panel-host .results button { border-radius: 3px !important; border: 1px solid rgba(255,255,255,.22) !important; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; font-weight: 700 !important; font-size: 14px !important; text-transform: uppercase; height: 44px; }
+#panel-host > .events { grid-template-rows: auto auto minmax(0, 1fr) auto !important; grid-template-areas: "grid tools" "grid hint" "grid props" "res ." !important; row-gap: 0 !important; }
+#panel-host > .events > #pad-tools, #panel-host > .events > #pad-edit-hint { margin-bottom: 8px !important; }
+#panel-host #events .cur-box { display: block !important; grid-area: res; border-radius: 0 0 var(--rl-r) var(--rl-r) !important; border: 1px solid #141414 !important; border-top: 0 !important; }
+#panel-host > .events > #event-grid { border-bottom: 0 !important; border-radius: var(--rl-r) var(--rl-r) 0 0 !important; overflow: hidden !important; }
+#panel-host .results button { pointer-events: none; }
 .pop button, .at-mode button { border-radius: calc(var(--rl-r) - 2px) !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
@@ -1966,7 +2021,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 <!-- ================= Panel ================= -->
 <div class="wrap" id="view-panel" hidden>
   <div class="topbar">
-    <button class="btn icon-btn" id="panel-back" type="button" aria-label="Retour à la page d'avant" title="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+    <button class="btn icon-btn" id="panel-back" type="button" aria-label="Retour à la page d'avant" title="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <div class="score">Modifier le panel</div>
     <div class="top-actions"></div>
   </div>
@@ -2322,6 +2377,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 
   /* Pupitre libre : chaque bouton a une place (colonne c, ligne r) et une taille (w, h) sur une grille de 12 colonnes. */
   var COLS = 48, ROW_H = 4, PAD_GAP = 2, MAX_ROW = 600;
+  var padK = 1; function padRowH() { return ROW_H * padK; } function padGapP() { return PAD_GAP * padK; }
   var C_HOME = "#24408A", C_AWAY = "#DC3C41", C_FLAG = "#EAB308";
   var PRESETS = [["#24408A", "Bleu"], ["#DC3C41", "Rouge"], ["#1F7A4D", "Vert"], ["#EAB308", "Jaune"], ["#E8730C", "Orange"], ["#7C3AED", "Violet"], ["#334155", "Gris"], ["#F1F5F9", "Blanc"]];
   var NAMED = { blue: "#24408A", red: "#DC3C41", white: "#F1F5F9", grey: "#334155", yellow: "#EAB308", green: "#1F7A4D" };
@@ -4866,7 +4922,10 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   function cellAt(e) {
     var grid = $("event-grid"), rect = grid.getBoundingClientRect();
     var cw = (rect.width - PAD_GAP * (COLS - 1)) / COLS;
-    return { c: Math.floor((e.clientX - rect.left) / (cw + PAD_GAP)), r: Math.floor((e.clientY - rect.top) / (ROW_H + PAD_GAP)) };
+    var cs = getComputedStyle(grid), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0;
+    var g = padK === 1 ? PAD_GAP : padGapP(), x0 = padK === 1 ? rect.left : rect.left + pl, y0 = padK === 1 ? rect.top : rect.top + pt - grid.scrollTop;
+    cw = padK === 1 ? cw : (rect.width - pl - pr - g * (COLS - 1)) / COLS;
+    return { c: Math.floor((e.clientX - x0) / (cw + g)), r: Math.floor((e.clientY - y0) / (padRowH() + g)) };
   }
   $("event-grid").addEventListener("pointerdown", function (e) {
     if (!padEdit) return;
@@ -4895,7 +4954,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     drag.node.style.gridColumn = (it.c + 1) + " / span " + it.w;
     drag.node.style.gridRow = (it.r + 1) + " / span " + it.h;
     var grid = $("event-grid"), need = it.r + it.h + 12, have = grid.style.gridTemplateRows.match(/repeat\((\d+)/);
-    if (!have || +have[1] < need) grid.style.gridTemplateRows = "repeat(" + need + ", " + ROW_H + "px)";
+    if (!have || +have[1] < need) grid.style.gridTemplateRows = "repeat(" + need + ", " + padRowH() + "px)";
   });
   /* Posé dans un vide trop étroit entre deux éléments : le bouton prend la largeur du vide au lieu de chevaucher. */
   function overlaps(a, b) { return a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h; }
@@ -5355,6 +5414,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var pw = atPanW(W, H, ar), vh = H - atClockH - 26 - 2;
     b.style.setProperty("--panw", pw + "px");
     document.documentElement.style.setProperty("--at-panw", pw + "px");
+    padGeoSave({ pw: pw });
     b.style.setProperty("--vidh", Math.floor(vh + 28) + "px");
   }
   function atApplyLay() { $("board").dataset.lay = String(at.lay); for (var i = 0; i < atLayBtns.length; i++) atLayBtns[i].classList.toggle("on", atLayBtns[i].dataset.lay === at.lay); for (var j = 0; j < atDockMode.length; j++) atDockMode[j].classList.toggle("on", atDockMode[j].dataset.lay === at.lay); if (at.lay === "ana" && currentTagId) { var rr = $("tl-rows").querySelector(".sel"); if (rr) setTimeout(function () { rr.scrollIntoView({ block: "nearest" }); }, 60); } var m = cur(); if (m) renderTimeline(m); atFit(); }
@@ -5638,15 +5698,49 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     if (avail <= 0) return;
     var k = Math.max(0.6, (avail + PAD_GAP) / (max * (ROW_H + PAD_GAP)));
+    if (!panelMode) padGeoSave({ k: k, rows: max });
     grid.style.setProperty("--atg", (PAD_GAP * k).toFixed(2) + "px");
     grid.style.gridTemplateRows = "repeat(" + max + ", " + (ROW_H * k).toFixed(2) + "px)";
   }
-  if (window.ResizeObserver) new ResizeObserver(function () { atScalePad(); }).observe($("event-grid"));
+  if (window.ResizeObserver) new ResizeObserver(function () { atScalePad(); if (panelMode) padEditScale(); }).observe($("event-grid"));
+  /* Géométrie du pad de la page de codage, reprise telle quelle dans « Modifier le panel » */
+  function padGeo() { try { var g = JSON.parse(localStorage.getItem("rl-padgeo") || "{}") || {}; return g.w === window.innerWidth && g.h === window.innerHeight ? g : {}; } catch (e) { return {}; } }
+  function padGeoSave(o) { try { var g = padGeo(); g.w = window.innerWidth; g.h = window.innerHeight; for (var k in o) g[k] = o[k]; localStorage.setItem("rl-padgeo", JSON.stringify(g)); } catch (e) {} }
+  function padEditScale() {
+    var grid = $("event-grid"), host = $("panel-host");
+    if (!panelMode || $("view-panel").hidden) { padK = 1; grid.style.removeProperty("--atg"); return; }
+    var g = padGeo(), W = host.clientWidth - 16 - 8, H = host.clientHeight - 16;
+    var pw = g.pw || atPanW(W + 4, H - 26, 16 / 9);
+    document.documentElement.style.setProperty("--at-panw", pw + "px");
+    var max = 0; layout().forEach(function (it) { max = Math.max(max, it.r + it.h); });
+    var cs = getComputedStyle(grid), avail = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var k = avail > 0 ? Math.max(0.6, (avail + PAD_GAP) / (Math.max(1, max) * (ROW_H + PAD_GAP))) : (g.k || 1);
+    padK = k;
+    grid.style.setProperty("--atg", (PAD_GAP * k).toFixed(2) + "px");
+    grid.style.gridTemplateRows = "repeat(" + (max + 12) + ", " + (ROW_H * k).toFixed(2) + "px)";
+  }
+  window.addEventListener("resize", function () { if (panelMode) padEditScale(); });
+  var peTabs = el("div", "pe-tabs");
+  $("view-panel").insertBefore(peTabs, $("panel-host"));
+  function renderPeTabs() {
+    var L = atLib(); peTabs.textContent = "";
+    peTabs.appendChild(el("span", "lab", "Panels"));
+    L.items.forEach(function (it) {
+      var b = el("button", it.id === L.active ? "on" : "", it.name); b.type = "button";
+      b.onclick = function () { if (it.id !== atLib().active) atSwitchPanel(it.id); renderPeTabs(); };
+      peTabs.appendChild(b);
+    });
+    var nb = el("button", "new", "+ Nouveau panel"); nb.type = "button";
+    nb.onclick = function () { atNewPanel(false); renderPeTabs(); };
+    peTabs.appendChild(nb);
+  }
   var atRE = renderEvents;
   renderEvents = function (m) {
     atRE(m);
     var grid = $("event-grid"), cb = document.querySelector("#events .cur-box");
-    if (panelMode || padEdit) { grid.classList.remove("at-fill"); return; }
+    if (panelMode) { grid.classList.remove("at-fill"); renderPeTabs(); atResRow(); padEditScale(); requestAnimationFrame(padEditScale); return; }
+    padK = 1;
+    if (padEdit) { grid.classList.remove("at-fill"); return; }
     /* le panel occupe toute la hauteur : les lignes vides disparaissent, les autres se partagent la place */
     var used = [], max = 0;
     layout().forEach(function (it) { for (var r = it.r; r < it.r + it.h; r++) used[r] = 1; max = Math.max(max, it.r + it.h); });
