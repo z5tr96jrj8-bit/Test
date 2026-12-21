@@ -1962,7 +1962,7 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 <!-- ================= Panel ================= -->
 <div class="wrap" id="view-panel" hidden>
   <div class="topbar">
-    <button class="btn icon-btn" id="panel-back" type="button" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+    <button class="btn icon-btn" id="panel-back" type="button" aria-label="Retour à la page d'avant" title="Retour"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
     <div class="score">Modifier le panel</div>
     <div class="top-actions"></div>
   </div>
@@ -3710,7 +3710,9 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     renderHome();
     releaseWake();
   }
+  var panelFrom = null;
   function openPanelEditor() {
+    panelFrom = (!$("view-match").hidden && currentMatchId && !panelMode) ? currentMatchId : (panelMode ? panelFrom : null);
     leaveSort();
     savePos(true); unloadVideo();
     currentMatchId = null; currentTagId = null;
@@ -4398,7 +4400,10 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
   $("go-new").addEventListener("click", function () { showHome("projects"); openPjForm(null); });
   $("go-projects").addEventListener("click", function () { showHome("projects"); });
   $("go-panel").addEventListener("click", openPanelEditor);
-  $("panel-back").addEventListener("click", function () { showHome("menu"); });
+  $("panel-back").addEventListener("click", function () {
+    var id = panelFrom; panelFrom = null;
+    if (id && matches[id] && !matches[id].deleted) openMatch(id); else showHome("menu");
+  });
   $("view-home").addEventListener("click", function (e) { var b = e.target.closest("[data-home]"); if (b) showHome(b.dataset.home); });
   $("btn-export").addEventListener("click", function () { if (currentMatchId) openExport(currentMatchId); });
   $("clockbar").addEventListener("click", function (e) {
