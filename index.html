@@ -1826,6 +1826,16 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 .pv-btns .sd.on { background: #3A3A3A; color: #CFCFCF; }
 .pv-m b { font-size: 14px !important; }
 .pv-list { gap: 8px !important; }
+/* Page projet : cartes de match nettement plus grosses (5 + le bouton + tiennent sur un grand écran) */
+.pv-m { padding: 10px !important; gap: 14px !important; min-height: 132px; }
+.pv-row .pv-m { padding-right: 46px !important; }
+.pv-m .th { width: 200px !important; height: 112px !important; border-radius: 3px; }
+.pv-m .th svg { width: 26px; height: 26px; }
+.pv-m .tx { gap: 6px !important; }
+.pv-m b { font-size: 17px !important; }
+.pv-m small { font-size: 13px !important; }
+.pv-list { gap: 10px !important; }
+.pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
 </style>
 </head>
 <body>
@@ -5320,7 +5330,7 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   /* ---- Bandeau des menus ---- */
   var atMenu = el("div", "at-menu");
   var AT_MENUS = [
-    ["Fichier", function () { return [["Accueil", function () { showHome(); }], ["Mes projets", function () { showHome("projects"); }], ["Nouveau match", function () { showHome("new"); }], ["Sauvegarder", function () { $("btn-save").click(); }], ["Exporter…", function () { $("btn-export").click(); }]]; }],
+    ["Fichier", function () { return [["Accueil", function () { showHome(); }], ["Mes projets", function () { showHome("projects"); }], ["Nouveau match", function () { showHome("new"); }], ["Sauvegarder", function () { $("btn-save").click(); }], ["Exporter…", function () { $("btn-export").click(); }], ["Importer un match (fichier)", function () { showHome("projects"); var bi = $("btn-import"); if (bi) bi.click(); }], ["Rapport du match", function () { atSetLay("ana"); atSetTab("sum"); }]]; }],
     ["Édition", function () { return [["Annuler", atDoUndo], ["Supprimer le clip sélectionné", function () { atClip("delete"); }, true]]; }],
     ["Affichage", function () { return [["Page Codage", function () { atSetLay("code"); }], ["Page Analyse", function () { atSetLay("ana"); }], [tlFilter.hideEmpty ? "Afficher les lignes sans tag" : "Masquer les lignes sans tag", function () { tlFilter.hideEmpty = !tlFilter.hideEmpty; renderTimeline(cur()); }], ["Plein écran vidéo", atFull]]; }],
     ["Match", function () { return atMatchItems(); }],
@@ -5344,15 +5354,10 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
   var atTop = atVM.querySelector(".topbar"), atLayBtns = [];
   var atCombo = atBtn("at-combo", "", "Changer de match", function () { atPop(atCombo, atMatchItems()); }); atCombo.dataset.mmenu = "1";
   var atImp = atBtn("at-b3", atIc("import", 15) + "Importer" + atIc("chevd", 11, "#CFCFCF", 2.2), null, function () { atPop(atImp, [["Changer la vidéo du match", function () { videoAction("pick"); }], ["Importer un match (fichier)", function () { showHome("projects"); var bi = $("btn-import"); if (bi) bi.click(); }]]); }); atImp.dataset.mmenu = "1";
-  [atBtn("at-tbtn", atIc("undo", 16) + "Annuler", "Annuler la dernière action", atDoUndo), atSpan("at-sep"),
-   atSpan("at-lab", "Match"), atCombo, atSpan("at-sep")].forEach(function (n) { atTop.appendChild(n); });
+  [atSpan("at-lab", "Match"), atCombo, atSpan("at-sep")].forEach(function (n) { atTop.appendChild(n); });
   var atMode = atSpan("at-mode");
   [["code", "tag", "Codage"], ["ana", "film", "Analyse"]].forEach(function (l) { var b = atBtn("", atIc(l[1], 15) + l[2], "Page " + l[2], function () { atSetLay(l[0]); }); b.dataset.lay = l[0]; atLayBtns.push(b); atMode.appendChild(b); });
   atTop.appendChild(atMode);
-  [atSpan("at-sep"), atBtn("at-tbtn ic", atIc("photo", 17), "Capture d'image", atCapture), atBtn("at-tbtn", atIc("sort", 16) + "Trier", "Trier les clips du projet", atSort),
-   atSpan("at-flex"), atImp, atBtn("at-b3 br", atIc("export", 15, null, 2.2) + "Exporter", null, function () { $("btn-export").click(); }),
-   atBtn("at-b3", atIc("clipboard", 15) + "Rapport", "Bilan du match", function () { atSetLay("ana"); atSetTab("sum"); }),
-   atBtn("at-b3", atIc("save", 15) + "Sauvegarder", null, function () { $("btn-save").click(); })].forEach(function (n) { atTop.appendChild(n); });
 
   /* ---- En-têtes de panneaux ---- */
   var atPH = el("div", "at-dh"); atPH.innerHTML = 'Panel<small id="at-pn"></small><span class="sp"></span>';
