@@ -1729,6 +1729,14 @@ body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { background: #25
 #home-projects { max-width: none !important; }
 #home-projects > .pr-top { padding: 0 12px 0 8px !important; }
 #home-projects > .pr-bar, #home-projects > #pr-projects, #home-projects > #pr-matches { max-width: 1180px; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+/* Formulaire de projet : logo centré en hauteur à gauche; nom puis boutons (plus petits) à droite */
+.pj-form { grid-template-columns: 88px minmax(0, 1fr); column-gap: 14px; }
+.pj-form .pj-top { display: contents; }
+.pj-form .pj-logo { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+.pj-form:has(#pj-matchbox[hidden]) .pj-logo { grid-row: 1 / span 2; }
+.pj-form .pj-namebox, .pj-form #pj-matchbox, .pj-form .actions { grid-column: 2; }
+.pj-form .actions { margin-top: 0; gap: 8px; }
+.pj-form .actions .btn { min-height: 0 !important; height: auto !important; padding: 5px 10px !important; font-size: 12px !important; line-height: 1.4; }
 </style>
 </head>
 <body>
