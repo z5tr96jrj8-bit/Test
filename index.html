@@ -1672,7 +1672,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
       <nav class="hero-nav" aria-label="Raccourcis">
         <button class="hero-link" id="go-new" type="button">
           <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg>
-          <span class="ht">Nouveau match</span>
+          <span class="ht">Nouveau projet</span>
         </button>
         <button class="hero-link" id="go-projects" type="button">
           <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7a2 2 0 0 1 2-2h4.2l2 2.2h8.8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/></svg>
@@ -4157,7 +4157,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
     vsSave(p.m, f);
     svOpen(p.m, p.at);
   });
-  $("go-new").addEventListener("click", function () { showHome("new"); });
+  $("go-new").addEventListener("click", function () { showHome("projects"); openPjForm(null); });
   $("go-projects").addEventListener("click", function () { showHome("projects"); });
   $("go-panel").addEventListener("click", openPanelEditor);
   $("panel-back").addEventListener("click", function () { showHome("menu"); });
