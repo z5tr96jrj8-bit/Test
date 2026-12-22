@@ -1414,6 +1414,39 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 .sync-nums span { font-size: 11px; color: #BDBDBD; }
 .sync-state { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; margin: 0 0 12px; }
 .sync-state i { margin-top: 5px; }
+/* Fenêtre Stockage */
+#home-menu.hm .store-bar { cursor: pointer; border-radius: 4px; }
+#home-menu.hm .store-bar:hover .store-text { color: #E0E0E0; }
+.st-ov { align-items: center; justify-content: center; }
+.st-win { position: relative; width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 40px); display: flex; flex-direction: column; background: #232323; border: 1px solid #141414; border-radius: var(--rl-r, 6px); overflow: hidden; color: #F2F2F2; }
+.st-bar { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; background: #383838; flex: none; }
+.st-bar h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.st-back { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: #F2F2F2; display: grid; place-items: center; cursor: pointer; }
+.st-back:hover { background: #444; }
+.st-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.st-card { background: #2B2B2B; border-radius: 6px; padding: 12px; }
+.st-lab { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.st-lab b { font-weight: 600; } .st-lab span { color: #BDBDBD; text-align: right; }
+.st-trk { height: 8px; background: #141414; border-radius: 4px; overflow: hidden; display: flex; }
+.st-fv { background: #4F8CFF; } .st-fd { background: #3ECF8E; }
+.st-leg { display: flex; gap: 14px; font-size: 11px; color: #BDBDBD; margin-top: 6px; }
+.st-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.st-leg i.v { background: #4F8CFF; } .st-leg i.f { background: #141414; border: 1px solid #555; }
+.st-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #333; font-size: 13px; }
+.st-row:first-child { border-top: 0; }
+.st-th { width: 64px; height: 36px; border-radius: 4px; background: #141414 center / cover no-repeat; flex: none; }
+.st-nm { flex: 1; min-width: 0; } .st-nm span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-nm small { display: block; color: #9A9A9A; font-size: 11px; }
+.st-sz { color: #D5D5D5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-rm { border: 0; border-radius: 6px; padding: 6px 10px; font-size: 12px; background: #333; color: #F2F2F2; cursor: pointer; }
+.st-rm:hover { background: #3C3C3C; }
+.st-none { font-size: 13px; color: #9A9A9A; padding: 6px 0; }
+.st-ask { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+.st-ask[hidden] { display: none; }
+.st-dlg { width: min(320px, calc(100vw - 32px)); background: #2B2B2B; border: 1px solid #444; border-radius: 8px; padding: 16px; color: #F2F2F2; }
+.st-dlg b { font-size: 15px; font-weight: 600; } .st-dlg p { font-size: 13px; color: #D5D5D5; margin: 8px 0 14px; }
+.st-act { display: flex; gap: 8px; justify-content: flex-end; }
+.btn.st-del { background: #DC3C41 !important; color: #FFF !important; border-color: #DC3C41 !important; }
 </style>
 </head>
 <body>
@@ -1767,6 +1800,18 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     <div class="msg" id="sync-msg" role="status"></div>
     <div class="actions"><button class="btn" type="button" id="sync-close">Fermer</button></div>
   </div>
+</div>
+
+<div class="overlay st-ov" id="st-overlay" hidden>
+  <div class="st-win" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <div class="st-bar"><button type="button" class="st-back" id="st-close" aria-label="Fermer le stockage"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="st-title">Stockage</h2></div>
+    <div class="st-body">
+      <div class="st-card"><div class="st-lab"><b>Sur cet appareil</b><span id="st-dev"></span></div><div class="st-trk"><span class="st-fv" id="st-fv"></span></div><div class="st-leg"><span><i class="v"></i>Vidéos (<span id="st-nv">0</span>)</span><span><i class="f"></i>Libre</span></div></div>
+      <div class="st-card"><div class="st-lab"><b>Données</b><span id="st-data"></span></div><div class="st-trk"><span class="st-fd" id="st-fd"></span></div></div>
+      <div class="st-card"><div class="st-lab"><b>Vidéos gardées</b><span>de la plus lourde à la plus légère</span></div><div id="st-list"></div></div>
+    </div>
+  </div>
+  <div class="st-ask" id="st-ask" hidden><div class="st-dlg" role="alertdialog" aria-modal="true" aria-labelledby="st-q"><b id="st-q"></b><p>Tes tags restent. Tu pourras rechoisir le fichier plus tard.</p><div class="st-act"><button type="button" class="btn" id="st-no">Annuler</button><button type="button" class="btn st-del" id="st-yes">Retirer</button></div></div></div>
 </div>
 
 <div class="toast" id="toast" hidden role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Annuler</button></div>
@@ -5663,6 +5708,55 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     if (vf) { pjId = a.id; openMatch(m.id); loadVideoFile(vf); return; }
     renderProjectPage();
     showToast("Match ajouté. Touche-le pour l'ouvrir et choisir sa vidéo.", false);
+  });
+
+
+  /* ============ Fenêtre Stockage : place prise par les vidéos et les données, retirer une vidéo de l'appareil ============ */
+  var stAskId = null;
+  function stDate(d) { if (!d) return ""; try { var x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("fr-CA", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } }
+  function stRender() {
+    var ids = Object.keys(vsMeta).sort(function (a, b) { return (vsMeta[b].size || 0) - (vsMeta[a].size || 0); });
+    var vt = vsTotal(), used = 0; try { used = (localStorage.getItem(STORE_KEY) || "").length * 2; } catch (e) {}
+    $("st-nv").textContent = String(ids.length);
+    $("st-data").textContent = fmtSize(used) + " / 5 Mo · projets, matchs, tags, panels";
+    $("st-fd").style.width = Math.max(used > 0 ? 1 : 0, Math.min(100, used / STORE_LIMIT * 100)) + "%";
+    $("st-dev").textContent = fmtSize(vt) + " de vidéos";
+    $("st-fv").style.width = vt > 0 ? "100%" : "0%";
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (est) {
+      if (!est || !est.quota) return;
+      var free = Math.max(0, est.quota - (est.usage || 0));
+      $("st-dev").textContent = fmtSize(vt) + " de vidéos · ≈ " + fmtSize(free) + " libres";
+      $("st-fv").style.width = (vt + free > 0 ? Math.max(vt > 0 ? 1 : 0, vt / (vt + free) * 100) : 0) + "%";
+    }).catch(function () {});
+    var list = $("st-list"), th = hmThumbs(); list.textContent = "";
+    if (!ids.length) { list.appendChild(el("div", "st-none", "Aucune vidéo gardée sur cet appareil.")); return; }
+    ids.forEach(function (id) {
+      var m = matches[id], meta = vsMeta[id], live = m && !m.deleted;
+      var row = el("div", "st-row"), t = el("div", "st-th"); if (th[id]) t.style.backgroundImage = "url(" + th[id] + ")";
+      var nm = el("div", "st-nm"), n = live ? (m.home || "") + " – " + (m.away || "") : "Match supprimé";
+      nm.appendChild(el("span", "", n));
+      var nt = live && m.tags ? m.tags.length : 0;
+      nm.appendChild(el("small", "", live ? [stDate(m.date), nt ? "codé (" + nt + " tag" + (nt > 1 ? "s" : "") + ")" : "à coder"].filter(Boolean).join(" · ") : (meta.name || "")));
+      var b = el("button", "st-rm", "Retirer"); b.type = "button"; b.dataset.st = id; b.setAttribute("aria-label", "Retirer la vidéo de " + n + " de cet appareil");
+      row.appendChild(t); row.appendChild(nm); row.appendChild(el("span", "st-sz", fmtSize(meta.size || 0))); row.appendChild(b); list.appendChild(row);
+    });
+  }
+  function stOpen() { stRender(); $("st-ask").hidden = true; $("st-overlay").hidden = false; }
+  $("store-bar").setAttribute("role", "button"); $("store-bar").tabIndex = 0; $("store-bar").title = "Gérer le stockage";
+  $("store-bar").addEventListener("click", stOpen);
+  $("store-bar").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stOpen(); } });
+  $("st-close").addEventListener("click", function () { $("st-overlay").hidden = true; renderHome(); });
+  $("st-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-st]"); if (!b) return;
+    stAskId = b.dataset.st; var m = matches[stAskId];
+    $("st-q").textContent = "Retirer la vidéo de " + (m && !m.deleted ? (m.home || "") + " – " + (m.away || "") : "ce match supprimé") + " de cet appareil?";
+    $("st-ask").hidden = false; $("st-no").focus();
+  });
+  $("st-no").addEventListener("click", function () { stAskId = null; $("st-ask").hidden = true; });
+  $("st-yes").addEventListener("click", function () {
+    var id = stAskId; stAskId = null; $("st-ask").hidden = true; if (!id) return;
+    if (currentMatchId === id) unloadVideo();
+    vsRemove(id).then(function () { stRender(); renderHome(); showToast("Vidéo retirée de l'appareil. Les tags sont conservés.", false); });
   });
 
 })();
