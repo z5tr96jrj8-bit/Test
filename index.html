@@ -1470,12 +1470,12 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 #home-menu.hm #btn-sync[data-st="send"] .dot { background: #4F8CFF; }
 #home-menu.hm #btn-sync[data-st="off"] .dot { background: #EAB308; }
 #home-menu.hm #btn-sync[data-st="err"] .dot { background: #DC3C41; }
-/* Toutes les pages tiennent dans l'écran (hauteur visible réelle de l'iPad) : la page elle-même ne défile plus et
-   n'a plus d'effet élastique. Seules les zones qui en ont besoin défilent à l'intérieur (listes, ligne de temps, etc.). */
-html, body { height: 100%; overflow: hidden !important; overscroll-behavior: none; }
+/* Accueil, Mes projets, Nouveau projet et Modifier le panel tiennent dans l'écran : la page ne défile plus et n'a plus
+   d'effet élastique. La page projet, le codage et l'Analyse gardent leur défilement (le bas doit rester atteignable). */
+html:has(#view-home:not([hidden])), body:has(#view-home:not([hidden])),
+html:has(#view-panel:not([hidden])), body:has(#view-panel:not([hidden])) { height: 100%; overflow: hidden !important; overscroll-behavior: none; }
 #view-home { min-height: 0 !important; height: 100vh; height: 100dvh; overflow: hidden; }
 #home-menu.hm, #home-projects, #home-new { min-height: 0 !important; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
-#view-project { height: 100vh; height: 100dvh; overflow: hidden; }
 </style>
 </head>
 <body>
