@@ -1447,6 +1447,10 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 .st-dlg b { font-size: 15px; font-weight: 600; } .st-dlg p { font-size: 13px; color: #D5D5D5; margin: 8px 0 14px; }
 .st-act { display: flex; gap: 8px; justify-content: flex-end; }
 .btn.st-del { background: #DC3C41 !important; color: #FFF !important; border-color: #DC3C41 !important; }
+/* Accueil : bouton Stockage à côté de la connexion, lignes de stockage retirées */
+#home-menu.hm .hm-store { width: 34px; height: 34px; margin-right: 8px; border-radius: 6px; border: 0; background: #3F3F3F; color: #F1F1F1; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
+#home-menu.hm .hm-store:hover { background: #4A4A4A; }
+#home-menu.hm #store-bar { display: none !important; }
 </style>
 </head>
 <body>
@@ -1781,7 +1785,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 <div class="overlay" id="sync-overlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title">
     <h2 id="sync-title">Connexion</h2>
-    <p>Connecte-toi pour retrouver tes matchs sur tous tes appareils. À faire une fois sur chaque appareil.</p>
+    <p id="sync-intro">Connecte-toi pour retrouver tes matchs sur tous tes appareils. À faire une fois sur chaque appareil.</p>
     <form id="sync-form" autocomplete="off">
       <div class="field"><label for="sy-mail">E-mail</label><input id="sy-mail" type="email" autocapitalize="off"></div>
       <div class="field"><label for="sy-pw">Mot de passe</label><input id="sy-pw" type="password"></div>
@@ -2273,7 +2277,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
       Object.keys(matches).forEach(function (id) { if (!seen[id]) dirty[id] = true; });
       if (changed) { saveLocal(); if (currentMatchId && !cur()) { currentMatchId = null; } renderAll(); }
       if (Object.keys(dirty).length) { setCloudState("syncing"); flush(); } else setCloudState("synced");
-    }, function (e) { pulling = null; if (cloud) setCloudState(navigator.onLine === false ? "offline" : "error", e && e.code === "auth" ? "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion." : "Impossible de lire la base en ligne (" + shortErr(e) + ")."); });
+    }, function (e) { pulling = null; if (cloud) setCloudState(navigator.onLine === false ? "offline" : "error", e && e.code === "auth" ? "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion." : (e && e.code === "unavailable" && navigator.onLine !== false ? "La base en ligne ne répond pas. Ton projet Supabase gratuit est sûrement en pause (il s'arrête après 1 semaine sans utilisation) : ouvre ton projet sur supabase.com et relance-le." : "Impossible de lire la base en ligne (" + shortErr(e) + ").")); });
     return pulling;
   }
   function initCloud() {
@@ -5000,7 +5004,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     var on = !!(sync && cloud);
     $("sync-form").hidden = on; $("sync-on").hidden = !on;
     if (on) $("sync-who").textContent = "Connecté : " + sync.email + " · gratuit · données seulement";
-    $("sync-title").textContent = on ? "Synchro" : "Connexion"; renderSync();
+    $("sync-title").textContent = on ? "Synchro" : "Connexion"; $("sync-intro").hidden = on; renderSync();
     $("sync-msg").textContent = msg || "";
   }
   $("btn-sync").addEventListener("click", function () {
@@ -5507,7 +5511,9 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   var hmSt = el("span", "hm-st"); hmTb.appendChild(hmSt);
   var hmChip = el("button", "sync-chip"); hmChip.type = "button"; hmChip.id = "sync-chip"; hmChip.hidden = true; hmChip.innerHTML = '<i></i><span class="t"></span>';
   hmChip.addEventListener("click", function () { $("btn-sync").click(); });
-  hmTb.appendChild(hmChip); hmTb.appendChild($("btn-sync")); renderSync();
+  var hmStore = el("button", "hm-store"); hmStore.type = "button"; hmStore.id = "btn-store"; hmStore.title = "Stockage"; hmStore.setAttribute("aria-label", "Stockage");
+  hmStore.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
+  hmTb.appendChild(hmChip); hmTb.appendChild(hmStore); hmTb.appendChild($("btn-sync")); renderSync();
   hmMenu.insertBefore(hmTb, hmMenu.firstChild); hmMenu.insertBefore(hmBand, hmTb);
   var hmRes = el("button", "hm-res"); hmRes.type = "button"; hmRes.hidden = true;
   hmMenu.querySelector(".hero-nav").parentNode.insertBefore(hmRes, hmMenu.querySelector(".hero-nav"));
@@ -5744,6 +5750,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   function stOpen() { stRender(); $("st-ask").hidden = true; $("st-overlay").hidden = false; }
   $("store-bar").setAttribute("role", "button"); $("store-bar").tabIndex = 0; $("store-bar").title = "Gérer le stockage";
   $("store-bar").addEventListener("click", stOpen);
+  $("btn-store").addEventListener("click", stOpen);
   $("store-bar").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stOpen(); } });
   $("st-close").addEventListener("click", function () { $("st-overlay").hidden = true; renderHome(); });
   $("st-list").addEventListener("click", function (e) {
