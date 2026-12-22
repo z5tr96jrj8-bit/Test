@@ -1451,6 +1451,9 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 #home-menu.hm .hm-store { width: 34px; height: 34px; margin-right: 8px; border-radius: 6px; border: 0; background: #3F3F3F; color: #F1F1F1; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
 #home-menu.hm .hm-store:hover { background: #4A4A4A; }
 #home-menu.hm #store-bar { display: none !important; }
+#sync-overlay .sy-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; font-size: 14px; }
+#sync-overlay .sy-google b { width: 20px; height: 20px; border-radius: 50%; background: #FFF; color: #4285F4; display: grid; place-items: center; font-size: 13px; border: 1px solid #DDD; }
+#sync-overlay .sy-note { font-size: 12px; color: #9A9A9A; margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -1785,15 +1788,10 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 <div class="overlay" id="sync-overlay" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sync-title">
     <h2 id="sync-title">Connexion</h2>
-    <p id="sync-intro">Connecte-toi pour retrouver tes matchs sur tous tes appareils. À faire une fois sur chaque appareil.</p>
+    <p id="sync-intro">Connecte-toi une fois sur chaque appareil pour retrouver tes projets partout.</p>
     <form id="sync-form" autocomplete="off">
-      <div class="field"><label for="sy-mail">E-mail</label><input id="sy-mail" type="email" autocapitalize="off"></div>
-      <div class="field"><label for="sy-pw">Mot de passe</label><input id="sy-pw" type="password"></div>
-      <div class="actions"><button class="btn primary" type="submit">Se connecter</button></div>
-      <details class="sync-adv" id="sync-adv"><summary>Réglages avancés</summary>
-      <div class="field"><label for="sy-url">Adresse du projet</label><input id="sy-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://xxxx.supabase.co"></div>
-      <div class="field"><label for="sy-key">Clé publique (anon ou publishable)</label><input id="sy-key" autocapitalize="off" spellcheck="false"></div>
-      </details>
+      <button class="btn primary sy-google" type="button" id="sy-google"><b>G</b>Continuer avec Google</button>
+      <p class="sy-note">Gratuit. Les vidéos restent sur chaque appareil.</p>
     </form>
     <div id="sync-on" hidden>
       <p id="sync-who"></p>
@@ -2239,8 +2237,8 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
         next();
       }, function (err) {
         var code = err && err.code;
-        if (code === "unavailable" || code === "resource_exhausted") { failed = true; next(); }
-        else if (code === "auth") { flushing = false; setCloudState("error", "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion."); }
+        if (code === "unavailable" || code === "resource_exhausted" || code === "deadline-exceeded" || code === "resource-exhausted") { failed = true; next(); }
+        else if (code === "auth" || code === "unauthenticated") { flushing = false; setCloudState("error", "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion."); }
         else {
           /* Un élément refusé ne bloque plus les autres : on le garde de côté et on le montre */
           delete dirty[id]; syncFailed[id] = (err && err.message) || "refusé";
@@ -2255,8 +2253,11 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     if (pulling) return pulling;
     if (navigator.onLine === false) { setCloudState("offline"); return Promise.resolve(); }
     Object.keys(syncFailed).forEach(function (id) { dirty[id] = true; }); syncFailed = {};
-    pulling = cloud.limit(5000).get().then(function (snap) {
-      pulling = null;
+    pulling = cloud.limit(5000).get().then(function (snap) { pulling = null; applyRemote(snap); }, function (e) { pulling = null; if (cloud) setCloudState(navigator.onLine === false ? "offline" : "error", fbErr(e)); });
+    return pulling;
+  }
+  /* Fusion avec la base en ligne : la version la plus récente gagne, rien n'est effacé, ce qui manque en ligne est envoyé */
+  function applyRemote(snap) {
       var changed = false;
       var seen = {};
       onlineProj = snap.docs.filter(function (d) { var r = d.data(); return r && r.kind === "project" && !r.deleted; }).length;
@@ -2274,11 +2275,9 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
           dirty[d.id] = true;
         }
       });
-      Object.keys(matches).forEach(function (id) { if (!seen[id]) dirty[id] = true; });
+      Object.keys(matches).forEach(function (id) { if (!seen[id] && !syncFailed[id]) dirty[id] = true; });
       if (changed) { saveLocal(); if (currentMatchId && !cur()) { currentMatchId = null; } renderAll(); }
-      if (Object.keys(dirty).length) { setCloudState("syncing"); flush(); } else setCloudState("synced");
-    }, function (e) { pulling = null; if (cloud) setCloudState(navigator.onLine === false ? "offline" : "error", e && e.code === "auth" ? "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion." : (e && e.code === "unavailable" && navigator.onLine !== false ? "La base en ligne ne répond pas. Ton projet Supabase gratuit est sûrement en pause (il s'arrête après 1 semaine sans utilisation) : ouvre ton projet sur supabase.com et relance-le." : "Impossible de lire la base en ligne (" + shortErr(e) + ").")); });
-    return pulling;
+      if (Object.keys(dirty).length) { setCloudState("syncing"); if (!flushing) flush(); } else if (!flushing) setCloudState("synced");
   }
   function initCloud() {
     if (!window.claude || typeof window.claude.use !== "function") return;
@@ -4932,132 +4931,106 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
             function () { showToast("La sauvegarde n'a pas pu être enregistrée.", false); });
   });
 
-  /* ============ Synchronisation en ligne, facultative (base Supabase de l'utilisateur) ============ */
-  var SYNC_KEY = "carnet-de-tags.sync";
-  /* Base du propriétaire de ce site. La clé « publishable » est faite pour être publique : l'accès aux données dépend du compte et des règles de la base. */
-  var SYNC_DEFAULT = { url: "https://ywsxfikvjaxlwtzpogck.supabase.co", key: "sb_publishable_hgZrsWt9l1R2LaE78y_vaQ_7oykggbZ" };
-  var sync = null;   // { url, key, email, refresh, access, exp }
+  /* ============ Synchronisation en ligne, facultative ============ */
+  /* ============ Synchro en ligne : Firebase (gratuit, connexion Google). Les vidéos restent sur chaque appareil. ============ */
+  var FB_CONFIG = { apiKey: "AIzaSyACWCQCi5W_NPFm7GLVvySyI1o6TYPtQhU", authDomain: "rl-analysis-bc056.firebaseapp.com", projectId: "rl-analysis-bc056", storageBucket: "rl-analysis-bc056.firebasestorage.app", messagingSenderId: "84929798999", appId: "1:84929798999:web:57b700acc45429ede41412" };
+  var FB_CDN = "https://www.gstatic.com/firebasejs/13.5.1/";
+  var sync = null;   // { email, uid } une fois connecté avec Google
   var onlineSizes = null;   // taille de chaque document en ligne, en octets
+  var fb = null, fbLoading = null, fbUnsub = null;
   function byteSize(o) { try { return new Blob([JSON.stringify(o)]).size; } catch (e) { return 0; } }
-  function saveSync() {
-    try {
-      if (sync) localStorage.setItem(SYNC_KEY, JSON.stringify({ url: sync.url, key: sync.key, email: sync.email, refresh: sync.refresh }));
-      else localStorage.removeItem(SYNC_KEY);
-    } catch (e) {}
+  function fbErr(e) {
+    var c = e && e.code ? String(e.code).replace(/^(auth|firestore)\//, "") : "";
+    if (c === "permission-denied") return "La base en ligne refuse l'accès : vérifie les règles Firestore.";
+    if (c === "unauthenticated" || c === "auth") return "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion.";
+    if (c === "unavailable" || c === "deadline-exceeded") return "La base en ligne ne répond pas. Nouvel essai bientôt.";
+    if (c === "load") return "Impossible de charger la synchro (réseau?).";
+    return "Problème avec la base en ligne (" + (c || shortErr(e)) + ").";
   }
-  function sbAuth(grant, body, cfg) {
-    return fetch(cfg.url + "/auth/v1/token?grant_type=" + grant, { method: "POST", headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok || !j.access_token) throw { code: r.status >= 500 ? "unavailable" : "auth", message: j.error_description || j.msg || j.message || "Connexion refusée." };
-          return j;
-        });
-      }, function () { throw { code: "unavailable", message: "Pas de réseau, ou adresse du projet incorrecte." }; });
+  function fbLoad() {
+    if (fb) return Promise.resolve(fb);
+    if (fbLoading) return fbLoading;
+    fbLoading = Promise.all([import(FB_CDN + "firebase-app.js"), import(FB_CDN + "firebase-auth.js"), import(FB_CDN + "firebase-firestore.js")]).then(function (m) {
+      var app = m[0].initializeApp(FB_CONFIG);
+      fb = { A: m[1], F: m[2], auth: m[1].getAuth(app), db: m[2].getFirestore(app) };
+      return fb;
+    }, function (e) { fbLoading = null; throw { code: "load", message: String(e && e.message || e) }; });
+    return fbLoading;
   }
-  function sbToken() {
-    if (!sync) return Promise.reject({ code: "auth" });
-    if (sync.access && Date.now() < sync.exp - 60000) return Promise.resolve(sync.access);
-    if (!sync.refreshing) {
-      var cfg = sync;
-      cfg.refreshing = sbAuth("refresh_token", { refresh_token: cfg.refresh }, cfg).then(function (j) {
-        cfg.access = j.access_token; cfg.refresh = j.refresh_token || cfg.refresh; cfg.exp = Date.now() + (j.expires_in || 3600) * 1000;
-        cfg.refreshing = null; if (sync === cfg) saveSync();
-        return cfg.access;
-      }, function (e) { cfg.refreshing = null; throw e; });
-    }
-    return sync.refreshing;
-  }
-  function sbFetch(path, opts) {
-    return sbToken().then(function (tok) {
-      opts = opts || {};
-      var h = { apikey: sync.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" };
-      Object.keys(opts.headers || {}).forEach(function (k) { h[k] = opts.headers[k]; });
-      opts.headers = h;
-      return fetch(sync.url + "/rest/v1/" + path, opts).then(function (r) {
-        return r.text().then(function (t) {
-          if (!r.ok) throw { code: (r.status >= 500 || r.status === 429) ? "unavailable" : (r.status === 401 ? "auth" : "invalid_argument"), message: t, status: r.status };
-          return t ? JSON.parse(t) : null;
-        });
-      }, function () { throw { code: "unavailable" }; });
-    });
-  }
-  function syncLost(e) { throw e; }
-  function makeCloud() {
+  function wrapDocs(qs) { var docs = []; qs.forEach(function (d) { var x = d.data() || {}, body = null; try { body = typeof x.body === "string" ? JSON.parse(x.body) : x.body; } catch (e) { body = null; } docs.push({ id: d.id, data: function () { return body; } }); }); return { docs: docs }; }
+  function sizesFrom(snap) { onlineSizes = {}; snap.docs.forEach(function (d) { onlineSizes[d.id] = byteSize(d.data()); }); renderStore(); }
+  function makeCloud(uid) {
+    var col = fb.F.collection(fb.db, "users", uid, "docs");
     return {
       doc: function (id) {
         return { set: function (body) {
-          return sbFetch("carnet_docs?on_conflict=user_id,id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-            body: JSON.stringify([{ id: id, body: body, updated_at: Number(body.updatedAt) || Date.now() }]) })
-            .then(function (r) { if (!onlineSizes) onlineSizes = {}; onlineSizes[id] = byteSize(body); renderStore(); return r; }).catch(syncLost);
+          var txt = JSON.stringify(body);
+          return fb.F.setDoc(fb.F.doc(col, id), { body: txt, updatedAt: Number(body.updatedAt) || Date.now() })
+            .then(function () { if (!onlineSizes) onlineSizes = {}; onlineSizes[id] = txt.length; renderStore(); })
+            .catch(function (e) { var c = String(e && e.code || "").replace(/^firestore\//, ""); throw { code: c === "unavailable" ? "unavailable" : (c === "unauthenticated" ? "auth" : c || "invalid_argument"), message: (e && e.message) || c }; });
         } };
       },
       limit: function () { return this; },
-      get: function () {
-        return sbFetch("carnet_docs?select=id,body").then(function (rows) {
-          onlineSizes = {}; (rows || []).forEach(function (r) { onlineSizes[r.id] = byteSize(r.body); }); renderStore();
-          return { docs: (rows || []).map(function (r) { return { id: r.id, data: function () { return r.body; } }; }) };
-        }).catch(syncLost);
+      get: function () { return fb.F.getDocs(col).then(function (qs) { var snap = wrapDocs(qs); sizesFrom(snap); return snap; }); },
+      listen: function () {
+        return fb.F.onSnapshot(col, function (qs) { var snap = wrapDocs(qs); sizesFrom(snap); applyRemote(snap); },
+          function (e) { if (cloud) setCloudState("error", fbErr(e)); });
       }
     };
+  }
+  function fbStart(user) {
+    sync = { email: user.email || "", uid: user.uid };
+    cloud = makeCloud(user.uid);
+    if (fbUnsub) { try { fbUnsub(); } catch (e) {} }
+    fbUnsub = cloud.listen();   // les changements arrivent tout seuls, sans relire toute la base
+    setCloudState("syncing");
+    renderHome();
+  }
+  function fbStop() {
+    if (fbUnsub) { try { fbUnsub(); } catch (e) {} fbUnsub = null; }
+    sync = null; cloud = null; dirty = {}; syncFailed = {}; onlineSizes = null; onlineProj = null; setCloudState("local");
   }
   function renderSyncDialog(msg) {
     var on = !!(sync && cloud);
     $("sync-form").hidden = on; $("sync-on").hidden = !on;
-    if (on) $("sync-who").textContent = "Connecté : " + sync.email + " · gratuit · données seulement";
+    if (on) $("sync-who").textContent = "Connecté avec Google : " + sync.email + " · gratuit · données seulement";
     $("sync-title").textContent = on ? "Synchro" : "Connexion"; $("sync-intro").hidden = on; renderSync();
     $("sync-msg").textContent = msg || "";
   }
-  $("btn-sync").addEventListener("click", function () {
-    $("sy-url").value = sync ? sync.url : SYNC_DEFAULT.url; $("sy-key").value = sync ? sync.key : SYNC_DEFAULT.key;
-    if (sync) $("sy-mail").value = sync.email || "";
-    renderSyncDialog(""); $("sync-overlay").hidden = false;
-  });
+  $("btn-sync").addEventListener("click", function () { renderSyncDialog(""); $("sync-overlay").hidden = false; fbLoad().catch(function () {}); });
   $("sync-close").addEventListener("click", function () { $("sync-overlay").hidden = true; });
-  $("sync-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var url = $("sy-url").value.trim() || SYNC_DEFAULT.url;
-    /* On ne garde que l'adresse du projet, même si elle a été collée avec /rest/v1/ ou sans https:// */
-    if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
-    try { url = new URL(url).origin; } catch (err) { url = ""; }
-    $("sy-url").value = url || $("sy-url").value;
-    var key = $("sy-key").value.trim() || SYNC_DEFAULT.key, mail = $("sy-mail").value.trim(), pw = $("sy-pw").value;
-    if (!/^https:\/\/[a-z0-9.-]+$/i.test(url)) { renderSyncDialog("L'adresse du projet, dans les réglages avancés, doit ressembler à https://xxxx.supabase.co"); $("sync-adv").open = true; return; }
-    if (!mail || !pw) { renderSyncDialog("Saisis ton e-mail et ton mot de passe."); return; }
-    if (!key) { renderSyncDialog("Il manque la clé publique, dans les réglages avancés."); $("sync-adv").open = true; return; }
+  $("sync-form").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("sy-google").addEventListener("click", function () {
+    if (!fb) { renderSyncDialog("Chargement de la connexion… touche encore dans 2 secondes."); fbLoad().then(function () { renderSyncDialog(""); }, function (er) { renderSyncDialog(fbErr(er)); }); return; }
     renderSyncDialog("Connexion en cours.");
-    var cfg = { url: url, key: key, email: mail };
-    sbAuth("password", { email: mail, password: pw }, cfg).then(function (j) {
-      cfg.access = j.access_token; cfg.refresh = j.refresh_token; cfg.exp = Date.now() + (j.expires_in || 3600) * 1000;
-      sync = cfg; saveSync(); $("sy-pw").value = "";
-      cloud = makeCloud();
-      return pull().then(function () {
-        renderSyncDialog(cloud && cloudState !== "error" ? "Synchro active. Tout ce qui est sur cet appareil est envoyé, rien n'est effacé." : "");
-        renderHome();
-      });
-    }, function (err) {
-      renderSyncDialog(err.code === "unavailable" ? err.message : "Connexion refusée : vérifie ton e-mail et ton mot de passe.");
+    /* La fenêtre Google doit s'ouvrir tout de suite après le toucher (sinon Safari la bloque) */
+    fb.A.signInWithPopup(fb.auth, new fb.A.GoogleAuthProvider()).then(function () {
+      renderSyncDialog("Synchro active. Tout ce qui est sur cet appareil est envoyé, rien n'est effacé.");
+    }, function (er) {
+      var c = String(er && er.code || "");
+      renderSyncDialog(c.indexOf("popup-closed") >= 0 || c.indexOf("cancelled") >= 0 ? "Connexion annulée." : c.indexOf("popup-blocked") >= 0 ? "La fenêtre Google a été bloquée : autorise les fenêtres pour ce site, puis réessaie." : c.indexOf("unauthorized-domain") >= 0 ? "Ce site n'est pas autorisé dans Firebase (Authentication, Domaines autorisés)." : "Connexion refusée (" + (c || "erreur") + ").");
     });
   });
   $("sync-off").addEventListener("click", function () {
-    sync = null; saveSync(); cloud = null; dirty = {}; syncFailed = {}; onlineSizes = null; onlineProj = null; setCloudState("local");
-    renderSyncDialog("Synchronisation désactivée. Tes matchs restent sur cet appareil."); renderHome();
+    var done = function () { fbStop(); renderSyncDialog("Synchronisation désactivée. Tes matchs restent sur cet appareil."); renderHome(); };
+    if (fb) fb.A.signOut(fb.auth).then(done, done); else done();
   });
   /* Synchro : à l'ouverture, au retour sur l'onglet, au retour du réseau et toutes les 30 s, sur tous les écrans */
-  function syncNow() { if (!cloud) return Promise.resolve(); if (Object.keys(dirty).length && !flushing) { clearTimeout(flushTimer); } return pull(); }
+  function syncNow() { if (!cloud) return Promise.resolve(); if (Object.keys(dirty).length && !flushing) { clearTimeout(flushTimer); flush(); } return Promise.resolve(); }
   function pullIfIdle() { syncNow(); }
   $("go-projects").addEventListener("click", pullIfIdle);
   $("btn-back").addEventListener("click", pullIfIdle);
-  setInterval(function () { if (document.visibilityState === "visible") syncNow(); renderSync(); }, 30000);
+  setInterval(function () { if (cloud && Object.keys(dirty).length && !flushing) flush(); renderSync(); }, 30000);
   setInterval(function () { if (cloudState === "synced" && document.visibilityState === "visible") renderSync(); }, 10000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncNow(); });
   window.addEventListener("focus", function () { syncNow(); });
   window.addEventListener("online", function () { syncNow(); });
   window.addEventListener("offline", function () { if (cloud) setCloudState("offline"); });
-  $("sync-now").addEventListener("click", function () { if (!cloud) return; setCloudState("syncing"); syncNow(); });
-  try {
-    var so = JSON.parse(localStorage.getItem(SYNC_KEY) || "null");
-    if (so && so.url && so.key && so.refresh) { sync = so; cloud = makeCloud(); pull(); }
-  } catch (e) {}
+  $("sync-now").addEventListener("click", function () { if (!cloud) return; setCloudState("syncing"); pull(); });
+  /* Au démarrage : Firebase se souvient de la connexion Google sur cet appareil */
+  fbLoad().then(function (f) {
+    f.A.onAuthStateChanged(f.auth, function (user) { if (user) fbStart(user); else if (sync) fbStop(); });
+  }, function () { renderSync(); });
   renderSync();
 
 
