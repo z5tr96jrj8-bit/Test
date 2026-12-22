@@ -1456,6 +1456,20 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 #sync-overlay .sy-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; font-size: 14px; }
 #sync-overlay .sy-google b { width: 20px; height: 20px; border-radius: 50%; background: #FFF; color: #4285F4; display: grid; place-items: center; font-size: 13px; border: 1px solid #DDD; }
 #sync-overlay .sy-note { font-size: 12px; color: #9A9A9A; margin: 10px 0 0; }
+/* Accueil minimaliste (gabarit 4) avec le fond dégradé du gabarit 3 : nom à gauche, Stockage et connexion à droite,
+   l'état de la synchro se lit au point de couleur sur l'icône de connexion */
+#home-menu.hm { background: linear-gradient(180deg, #383838 0, #252525 260px) #252525 !important; }
+#home-menu.hm .hm-band { display: none !important; }
+#home-menu.hm .hm-tb { height: 96px; background: transparent; border-bottom: 0; padding: 0 max(16px, calc((100% - 920px) / 2)); }
+#home-menu.hm .hm-brand { display: inline-flex; align-items: center; gap: 10px; color: #F2F2F2; font-size: 20px; letter-spacing: .04em; }
+#home-menu.hm .hm-brand svg { width: 18px; height: 18px; }
+#home-menu.hm .hm-tb .hm-st, #home-menu.hm .hm-tb .sync-chip, #home-menu.hm #sync-chip { display: none !important; }
+#home-menu.hm .hm-tb .hm-store, #home-menu.hm .hm-tb #btn-sync { background: #2B2B2B !important; }
+#home-menu.hm #btn-sync .dot { width: 9px; height: 9px; }
+#home-menu.hm #btn-sync[data-st="ok"] .dot { background: #3ECF8E; }
+#home-menu.hm #btn-sync[data-st="send"] .dot { background: #4F8CFF; }
+#home-menu.hm #btn-sync[data-st="off"] .dot { background: #EAB308; }
+#home-menu.hm #btn-sync[data-st="err"] .dot { background: #DC3C41; }
 </style>
 </head>
 <body>
@@ -2198,7 +2212,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     if ($("sync-n-loc")) { $("sync-n-loc").textContent = String(projects().length); $("sync-n-onl").textContent = onlineProj == null ? "–" : String(onlineProj); }
     $("sync-home").textContent = txt;
     var sl = $("sync-line"); if (sl) sl.textContent = sync && cloud ? txt : "Enregistré sur cet appareil uniquement. Touche l’icône de connexion sur l’accueil pour relier tes appareils.";
-    var sb = $("btn-sync"); if (sb) { var son = !!(sync && cloud); sb.classList.toggle("on", son); sb.setAttribute("aria-label", son ? "Connexion et synchronisation (connecté)" : "Connexion et synchronisation (non connecté)"); }
+    var sb = $("btn-sync"); if (sb) { var son = !!(sync && cloud); sb.classList.toggle("on", son); var sc = syncChip(); sb.dataset.st = sc ? sc.c : ""; sb.setAttribute("aria-label", son ? "Connexion et synchronisation (connecté)" : "Connexion et synchronisation (non connecté)"); }
     var prs = $("pr-sync"); if (prs) prs.textContent = txt;
   }
   function markDirty(id) {
@@ -2725,10 +2739,10 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   }
   function renderStore() {
     if (sync && cloud && onlineSizes) {
-      /* Connecté : on affiche la place prise par tes données dans la base en ligne (500 Mo sur la formule gratuite). */
+      /* Connecté : on affiche la place prise par tes données dans la base en ligne (1 Go sur la formule gratuite de Firebase). */
       var tot = 0; Object.keys(onlineSizes).forEach(function (k) { tot += onlineSizes[k]; });
-      var lim = 500 * 1024 * 1024, p = Math.min(100, tot / lim * 100);
-      $("store-text").textContent = "Stockage en ligne : " + fmtSize(tot) + " / 500 Mo (" + (p < 1 && tot > 0 ? "moins de 1" : Math.round(p)) + " %)";
+      var lim = 1024 * 1024 * 1024, p = Math.min(100, tot / lim * 100);
+      $("store-text").textContent = "Stockage en ligne : " + fmtSize(tot) + " / 1 Go (" + (p < 1 && tot > 0 ? "moins de 1" : Math.round(p)) + " %)";
       $("store-fill").style.width = Math.max(tot > 0 ? 1 : 0, p) + "%";
       $("store-fill").classList.toggle("warn", p >= 80);
       $("store-track").setAttribute("aria-valuenow", String(Math.round(p)));
@@ -5486,15 +5500,19 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   var hmOpenMatch = openMatch;
   openMatch = function (id) { try { localStorage.setItem(HM_LAST, id); } catch (e) {} return hmOpenMatch.apply(this, arguments); };
   var hmMenu = $("home-menu"); hmMenu.classList.add("hm");
+  var HM_NAME = "RL ANALYSIS";   /* nom affiché en haut à gauche de l'accueil */
   var hmBand = el("div", "hm-band", "RL ANALYSIS");
-  var hmTb = el("div", "hm-tb"); hmTb.appendChild(el("span", "hm-t", "Accueil")); hmTb.appendChild(el("span", "sp"));
+  var hmTb = el("div", "hm-tb");
+  var hmBrand = el("span", "hm-t hm-brand"); hmBrand.innerHTML = '<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2v14l12-7z" fill="currentColor"/></svg>'; hmBrand.appendChild(el("b", "", HM_NAME));
+  hmTb.appendChild(hmBrand); hmTb.appendChild(el("span", "sp"));
   var hmSt = el("span", "hm-st"); hmTb.appendChild(hmSt);
   var hmChip = el("button", "sync-chip"); hmChip.type = "button"; hmChip.id = "sync-chip"; hmChip.hidden = true; hmChip.innerHTML = '<i></i><span class="t"></span>';
   hmChip.addEventListener("click", function () { $("btn-sync").click(); });
   var hmStore = el("button", "hm-store"); hmStore.type = "button"; hmStore.id = "btn-store"; hmStore.title = "Stockage"; hmStore.setAttribute("aria-label", "Stockage");
   hmStore.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
-  hmTb.appendChild(hmChip); hmTb.appendChild(hmStore); hmTb.appendChild($("btn-sync")); renderSync();
+  hmTb.appendChild(hmStore); hmTb.appendChild($("btn-sync"));
   hmMenu.insertBefore(hmTb, hmMenu.firstChild); hmMenu.insertBefore(hmBand, hmTb);
+  renderSync();
   var hmRes = el("button", "hm-res"); hmRes.type = "button"; hmRes.hidden = true;
   hmMenu.querySelector(".hero-nav").parentNode.insertBefore(hmRes, hmMenu.querySelector(".hero-nav"));
   var hmSub = {};
