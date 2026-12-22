@@ -1401,6 +1401,19 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 #panel-host .event-grid button.pb span:not(.rs), #panel-host .event-grid .pad-grp.filled span,
 #panel-host #event-grid button.pb span:not(.rs), #panel-host #event-grid .pad-grp.filled span { text-shadow: none !important; }
 .event-grid { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+/* Synchro : pastille d'état et fenêtre */
+.sync-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; margin-right: 8px; padding: 0 10px; border-radius: 6px; border: 1px solid #444; background: #2B2B2B; color: #D5D5D5; font: 500 12px var(--text); cursor: pointer; }
+.sync-chip[hidden] { display: none; }
+.sync-chip i, .sync-state i { width: 8px; height: 8px; border-radius: 50%; background: #3ECF8E; flex: none; display: inline-block; }
+.sync-chip.send i, .sync-state.send i { background: #4F8CFF; }
+.sync-chip.off i, .sync-state.off i { background: #EAB308; }
+.sync-chip.err i, .sync-state.err i { background: #DC3C41; }
+.sync-nums { display: flex; gap: 8px; margin: 10px 0 12px; }
+.sync-nums > div { flex: 1; background: #141414; border-radius: 6px; padding: 10px; }
+.sync-nums b { display: block; font-size: 20px; font-weight: 600; }
+.sync-nums span { font-size: 11px; color: #BDBDBD; }
+.sync-state { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; margin: 0 0 12px; }
+.sync-state i { margin-top: 5px; }
 </style>
 </head>
 <body>
@@ -1747,7 +1760,9 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     </form>
     <div id="sync-on" hidden>
       <p id="sync-who"></p>
-      <div class="actions"><button class="btn" type="button" id="sync-off">Désactiver sur cet appareil</button></div>
+      <div class="sync-nums"><div><b id="sync-n-loc">0</b><span>projets sur cet appareil</span></div><div><b id="sync-n-onl">–</b><span>projets en ligne</span></div></div>
+      <p class="sync-state" id="sync-state"><i></i><span class="t"></span></p>
+      <div class="actions"><button class="btn" type="button" id="sync-off">Se déconnecter</button><button class="btn primary" type="button" id="sync-now">Synchroniser maintenant</button></div>
     </div>
     <div class="msg" id="sync-msg" role="status"></div>
     <div class="actions"><button class="btn" type="button" id="sync-close">Fermer</button></div>
@@ -2105,19 +2120,33 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 
   /* ============ Sauvegarde sur le compte (facultative) ============ */
   var cloud = null;           // référence de collection privée, ou null
-  var cloudState = "local";   // local | syncing | synced | error
+  var cloudState = "local";   // local | syncing | synced | offline | error
   var dirty = {};
   var flushTimer = null;
   var flushing = false;
+  var syncErr = "", syncAt = 0, syncFailed = {}, onlineProj = null, pulling = null;
 
-  function setCloudState(s) { cloudState = s; renderSync(); }
+  function setCloudState(s, msg) { cloudState = s; if (s === "error") syncErr = msg || syncErr || "La synchro n'a pas pu se faire."; else syncErr = ""; if (s === "synced") syncAt = Date.now(); renderSync(); }
+  function syncAgo() { var d = Math.max(0, Math.round((Date.now() - syncAt) / 1000)); return d < 60 ? "il y a " + d + " s" : d < 3600 ? "il y a " + Math.round(d / 60) + " min" : "il y a " + Math.round(d / 3600) + " h"; }
+  function syncChip() {
+    if (!(sync && cloud)) return null;
+    if (cloudState === "synced") return { c: "ok", t: "À jour · " + syncAgo(), s: "Tout est à jour. Dernière synchro " + syncAgo() + ". Les vidéos restent sur chaque appareil." };
+    if (cloudState === "syncing") { var n = Object.keys(dirty).length; return { c: "send", t: "Envoi…", s: n ? "Envoi de " + n + " élément" + (n > 1 ? "s" : "") + " en cours." : "Synchro en cours." }; }
+    if (cloudState === "offline") return { c: "off", t: "Hors ligne", s: "Pas de réseau. Tes changements partiront dès le retour du réseau." };
+    return { c: "err", t: "Problème de synchro", s: syncErr + " Touche Synchroniser maintenant pour réessayer." };
+  }
   function renderSync() {
     var txt = {
       local: "Enregistré sur cet appareil",
       syncing: "Sauvegarde en cours",
       synced: "Synchronisé en ligne",
-      error: "Enregistré sur cet appareil, sauvegarde en attente"
+      offline: "Hors ligne, envoi au retour du réseau",
+      error: "Enregistré sur cet appareil, problème de synchro"
     }[cloudState];
+    var ch = syncChip(), chip = $("sync-chip");
+    if (chip) { chip.hidden = !ch; if (ch) { chip.className = "sync-chip " + ch.c; chip.querySelector(".t").textContent = ch.t; } }
+    var ss = $("sync-state"); if (ss && ch) { ss.className = "sync-state " + ch.c; ss.querySelector(".t").textContent = ch.s; }
+    if ($("sync-n-loc")) { $("sync-n-loc").textContent = String(projects().length); $("sync-n-onl").textContent = onlineProj == null ? "–" : String(onlineProj); }
     $("sync-home").textContent = txt;
     var sl = $("sync-line"); if (sl) sl.textContent = sync && cloud ? txt : "Enregistré sur cet appareil uniquement. Touche l’icône de connexion sur l’accueil pour relier tes appareils.";
     var sb = $("btn-sync"); if (sb) { var son = !!(sync && cloud); sb.classList.toggle("on", son); sb.setAttribute("aria-label", son ? "Connexion et synchronisation (connecté)" : "Connexion et synchronisation (non connecté)"); }
@@ -2128,20 +2157,23 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     dirty[id] = true;
     setCloudState("syncing");
     clearTimeout(flushTimer);
-    flushTimer = setTimeout(flush, 1500);
+    flushTimer = setTimeout(flush, 2000);
   }
+  function docName(m) { if (!m) return "élément"; if (m.kind === "project") return "projet " + (m.name || ""); if (m.kind === "panel" || m.kind === "panelLib") return "panel"; return "match " + (m.home || "") + " – " + (m.away || ""); }
+  function shortErr(e) { var t = String((e && e.message) || ""); try { var j = JSON.parse(t); t = j.message || j.error || t; } catch (x) {} return (e && e.status ? "erreur " + e.status + ", " : "") + t.slice(0, 120); }
   function flush() {
     if (!cloud || flushing) return;
     var ids = Object.keys(dirty);
     if (!ids.length) { setCloudState("synced"); return; }
     flushing = true;
-    var failed = false;
+    var failed = false, refused = "";
     var i = 0;
     function next() {
       if (i >= ids.length) {
         flushing = false;
-        if (failed) { setCloudState("error"); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 20000); }
+        if (failed) { setCloudState(navigator.onLine === false ? "offline" : "error", "La base en ligne ne répond pas. Nouvel essai dans 20 s."); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 20000); }
         else if (Object.keys(dirty).length) { flush(); }
+        else if (refused) setCloudState("error", "La base a refusé « " + refused + " ».");
         else setCloudState("synced");
         return;
       }
@@ -2159,16 +2191,26 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
       }, function (err) {
         var code = err && err.code;
         if (code === "unavailable" || code === "resource_exhausted") { failed = true; next(); }
-        else { cloud = null; dirty = {}; flushing = false; setCloudState("local"); }
+        else if (code === "auth") { flushing = false; setCloudState("error", "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion."); }
+        else {
+          /* Un élément refusé ne bloque plus les autres : on le garde de côté et on le montre */
+          delete dirty[id]; syncFailed[id] = (err && err.message) || "refusé";
+          refused = refused || (docName(m) + " : " + shortErr(err)); next();
+        }
       });
     }
     next();
   }
   function pull() {
     if (!cloud) return Promise.resolve();
-    return cloud.limit(500).get().then(function (snap) {
+    if (pulling) return pulling;
+    if (navigator.onLine === false) { setCloudState("offline"); return Promise.resolve(); }
+    Object.keys(syncFailed).forEach(function (id) { dirty[id] = true; }); syncFailed = {};
+    pulling = cloud.limit(5000).get().then(function (snap) {
+      pulling = null;
       var changed = false;
       var seen = {};
+      onlineProj = snap.docs.filter(function (d) { var r = d.data(); return r && r.kind === "project" && !r.deleted; }).length;
       snap.docs.forEach(function (d) {
         var r = d.data();
         if (!r || typeof r !== "object") return;
@@ -2186,7 +2228,8 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
       Object.keys(matches).forEach(function (id) { if (!seen[id]) dirty[id] = true; });
       if (changed) { saveLocal(); if (currentMatchId && !cur()) { currentMatchId = null; } renderAll(); }
       if (Object.keys(dirty).length) { setCloudState("syncing"); flush(); } else setCloudState("synced");
-    }, function () { setCloudState("error"); });
+    }, function (e) { pulling = null; if (cloud) setCloudState(navigator.onLine === false ? "offline" : "error", e && e.code === "auth" ? "Ta connexion a expiré : reconnecte-toi avec l'icône de connexion." : "Impossible de lire la base en ligne (" + shortErr(e) + ")."); });
+    return pulling;
   }
   function initCloud() {
     if (!window.claude || typeof window.claude.use !== "function") return;
@@ -2351,17 +2394,19 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   function loadVideoFile(file, fromStore) {
     var m = cur(); if (!m || !file) return;
     unloadVideo();
+    var vChanged = !isVideo(m) || !m.video || m.video.name !== file.name || m.video.size !== file.size;
     if (!isVideo(m)) { m.mode = "video"; }
     if (!m.video) m.video = { name: "", pos: 0, k1: null, k2: null };
     if (m.video.name && m.video.name !== file.name) m.video.pos = 0;
-    m.video.name = file.name;
+    m.video.name = file.name; m.video.size = file.size;
     if (!fromStore) { var sm = vsMeta[m.id]; if (!sm || sm.size !== file.size || sm.name !== file.name) { if (sm) vsRemove(m.id); vsSave(m, file); } }
     try {
       videoUrl = URL.createObjectURL(file);
       vid.src = videoUrl;
       vid.load();
     } catch (e) { videoError(); }
-    touch(m);
+    /* Rouvrir la même vidéo ne compte pas comme un changement : sinon une version plus récente d'un autre appareil serait écrasée */
+    if (vChanged) touch(m); else saveLocal();
     renderMatch();
   }
   function videoError() {
@@ -3329,7 +3374,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     $("videobox").hidden = !isVideo(m);
     var loadingStored = vsLoading === m.id;
     $("video-ask").hidden = !isVideo(m) || videoReady || snapActive();
-    $("video-ask-text").textContent = loadingStored ? "Ouverture de la vidéo enregistrée sur l'appareil…" : (m.video && m.video.name ? "Rechoisis la vidéo de ce match : " + m.video.name : "Choisis la vidéo de ce match.");
+    $("video-ask-text").textContent = loadingStored ? "Ouverture de la vidéo enregistrée sur l'appareil…" : (m.video && m.video.name ? "Vidéo pas encore sur cet appareil. Tes " + m.tags.length + " tag" + (m.tags.length > 1 ? "s" : "") + " de ce match sont là : choisis le même fichier une fois. Fichier attendu : " + m.video.name + (m.video.size ? " · " + fmtSize(m.video.size) : "") : "Choisis la vidéo de ce match.");
     $("video-ask-btn").hidden = loadingStored;
     $("video-ask-note").textContent = vsOk ? "Une fois choisie, la vidéo est gardée sur cet appareil : tu n'auras plus à la rechoisir. Tes tags, eux, sont toujours conservés." : "Le navigateur ne garde pas la vidéo d'une fois sur l'autre. Tes tags, eux, sont conservés.";
     renderVsBadge();
@@ -4881,17 +4926,13 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
       opts.headers = h;
       return fetch(sync.url + "/rest/v1/" + path, opts).then(function (r) {
         return r.text().then(function (t) {
-          if (!r.ok) throw { code: (r.status >= 500 || r.status === 429) ? "unavailable" : (r.status === 401 ? "auth" : "invalid_argument"), message: t };
+          if (!r.ok) throw { code: (r.status >= 500 || r.status === 429) ? "unavailable" : (r.status === 401 ? "auth" : "invalid_argument"), message: t, status: r.status };
           return t ? JSON.parse(t) : null;
         });
       }, function () { throw { code: "unavailable" }; });
     });
   }
-  function syncLost(e) {
-    if (e && e.code === "auth") { cloud = null; setCloudState("local"); showToast("Synchronisation arrêtée : reconnecte-toi avec l'icône de connexion sur l'accueil.", false); }
-    if (e && e.code === "invalid_argument") showToast("La base en ligne a refusé l'enregistrement. Vérifie que la table a bien été créée.", false);
-    throw e;
-  }
+  function syncLost(e) { throw e; }
   function makeCloud() {
     return {
       doc: function (id) {
@@ -4913,7 +4954,8 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   function renderSyncDialog(msg) {
     var on = !!(sync && cloud);
     $("sync-form").hidden = on; $("sync-on").hidden = !on;
-    if (on) $("sync-who").textContent = "Connecté en tant que " + sync.email + ".";
+    if (on) $("sync-who").textContent = "Connecté : " + sync.email + " · gratuit · données seulement";
+    $("sync-title").textContent = on ? "Synchro" : "Connexion"; renderSync();
     $("sync-msg").textContent = msg || "";
   }
   $("btn-sync").addEventListener("click", function () {
@@ -4940,7 +4982,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
       sync = cfg; saveSync(); $("sy-pw").value = "";
       cloud = makeCloud();
       return pull().then(function () {
-        renderSyncDialog(cloud && cloudState !== "error" ? "Synchronisation active. Tes matchs sont envoyés en ligne." : "Connecté, mais la base a refusé l'accès. Vérifie que la table a bien été créée.");
+        renderSyncDialog(cloud && cloudState !== "error" ? "Synchro active. Tout ce qui est sur cet appareil est envoyé, rien n'est effacé." : "");
         renderHome();
       });
     }, function (err) {
@@ -4948,13 +4990,21 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     });
   });
   $("sync-off").addEventListener("click", function () {
-    sync = null; saveSync(); cloud = null; dirty = {}; onlineSizes = null; setCloudState("local");
+    sync = null; saveSync(); cloud = null; dirty = {}; syncFailed = {}; onlineSizes = null; onlineProj = null; setCloudState("local");
     renderSyncDialog("Synchronisation désactivée. Tes matchs restent sur cet appareil."); renderHome();
   });
-  function pullIfIdle() { if (cloud && !flushing && !Object.keys(dirty).length) pull(); }
+  /* Synchro : à l'ouverture, au retour sur l'onglet, au retour du réseau et toutes les 30 s, sur tous les écrans */
+  function syncNow() { if (!cloud) return Promise.resolve(); if (Object.keys(dirty).length && !flushing) { clearTimeout(flushTimer); } return pull(); }
+  function pullIfIdle() { syncNow(); }
   $("go-projects").addEventListener("click", pullIfIdle);
   $("btn-back").addEventListener("click", pullIfIdle);
-  setInterval(function () { if (!currentMatchId && !panelMode && document.visibilityState === "visible") pullIfIdle(); }, 30000);
+  setInterval(function () { if (document.visibilityState === "visible") syncNow(); renderSync(); }, 30000);
+  setInterval(function () { if (cloudState === "synced" && document.visibilityState === "visible") renderSync(); }, 10000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") syncNow(); });
+  window.addEventListener("focus", function () { syncNow(); });
+  window.addEventListener("online", function () { syncNow(); });
+  window.addEventListener("offline", function () { if (cloud) setCloudState("offline"); });
+  $("sync-now").addEventListener("click", function () { if (!cloud) return; setCloudState("syncing"); syncNow(); });
   try {
     var so = JSON.parse(localStorage.getItem(SYNC_KEY) || "null");
     if (so && so.url && so.key && so.refresh) { sync = so; cloud = makeCloud(); pull(); }
@@ -5409,7 +5459,10 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
   var hmMenu = $("home-menu"); hmMenu.classList.add("hm");
   var hmBand = el("div", "hm-band", "RL ANALYSIS");
   var hmTb = el("div", "hm-tb"); hmTb.appendChild(el("span", "hm-t", "Accueil")); hmTb.appendChild(el("span", "sp"));
-  var hmSt = el("span", "hm-st"); hmTb.appendChild(hmSt); hmTb.appendChild($("btn-sync"));
+  var hmSt = el("span", "hm-st"); hmTb.appendChild(hmSt);
+  var hmChip = el("button", "sync-chip"); hmChip.type = "button"; hmChip.id = "sync-chip"; hmChip.hidden = true; hmChip.innerHTML = '<i></i><span class="t"></span>';
+  hmChip.addEventListener("click", function () { $("btn-sync").click(); });
+  hmTb.appendChild(hmChip); hmTb.appendChild($("btn-sync")); renderSync();
   hmMenu.insertBefore(hmTb, hmMenu.firstChild); hmMenu.insertBefore(hmBand, hmTb);
   var hmRes = el("button", "hm-res"); hmRes.type = "button"; hmRes.hidden = true;
   hmMenu.querySelector(".hero-nav").parentNode.insertBefore(hmRes, hmMenu.querySelector(".hero-nav"));
@@ -5429,7 +5482,7 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
     hmSub["go-new"].textContent = "Crée un projet";
     hmSub["go-projects"].textContent = nPj + (nPj > 1 ? " projets" : " projet");
     hmSub["go-panel"].textContent = "Tes boutons de tag";
-    var sb = $("btn-sync"); hmSt.textContent = sb && sb.classList.contains("on") ? "Synchronisé" : "";
+    hmSt.textContent = ""; renderSync();
     $("go-new").classList.toggle("hm-main", !m);
     hmRes.hidden = !m; hmRes.textContent = "";
     if (!m) return;
