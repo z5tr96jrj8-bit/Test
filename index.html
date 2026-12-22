@@ -1940,6 +1940,12 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 #view-match.at .results { flex-wrap: nowrap !important; } #view-match.at .results button { flex: 1 1 0 !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pop button, .at-mode button { border-radius: calc(var(--rl-r) - 2px) !important; }
 .pv-dots { right: 10px !important; width: 32px !important; height: 32px !important; font-size: 18px !important; }
+/* Texte du pad plus net : sans ombre floue */
+.event-grid button.pb span:not(.rs), .event-grid .pad-grp.filled span:not(.rs),
+#view-match.at #event-grid button.pb span:not(.rs), #view-match.at #event-grid .pad-grp.filled span,
+#panel-host .event-grid button.pb span:not(.rs), #panel-host .event-grid .pad-grp.filled span,
+#panel-host #event-grid button.pb span:not(.rs), #panel-host #event-grid .pad-grp.filled span { text-shadow: none !important; }
+.event-grid { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 </style>
 </head>
 <body>
@@ -5060,6 +5066,23 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     var px = (grid.clientWidth - pl - pr) / (COLS * FINE), py = (ROW_H + PAD_GAP) * padK / FINE;
     return { c: Math.floor((e.clientX - rect.left - bl - pl) / px), r: Math.floor((e.clientY - rect.top - bt - pt + grid.scrollTop) / py) };
   }
+  /* Taille en pixels d'un petit cran (quart de case) dans le pad. */
+  function finePx() {
+    var grid = $("event-grid"), cs = getComputedStyle(grid), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+    return { c: Math.max(0.5, (grid.clientWidth - pl - pr) / (COLS * FINE)), r: Math.max(0.5, (ROW_H + PAD_GAP) * padK / FINE) };
+  }
+  /* Résistance : la position s'accroche aux cases entières (4 px) et aux bords des autres boutons (6 px). */
+  function padSnap(v, size, axis, it, px) {
+    var best = null, bd = Infinity;
+    function tryC(t, lim) { var d = Math.abs(t - v) * px; if (d <= lim && d < bd) { bd = d; best = t; } }
+    layout().forEach(function (o) {
+      if (o === it) return;
+      var a = axis === "c" ? fC(o) : fR(o), s = axis === "c" ? fW(o) : fH(o);
+      tryC(a, 6); tryC(a + s, 6); tryC(a - size, 6); tryC(a + s - size, 6);
+    });
+    if (best === null) tryC(Math.round(v / FINE) * FINE, 4);
+    return best === null ? v : best;
+  }
   $("event-grid").addEventListener("pointerdown", function (e) {
     if (!padEdit) return;
     var node = e.target.closest("[data-item]");
@@ -5075,14 +5098,17 @@ input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
     if (!drag) return;
     if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < drag.slop) return;
     drag.moved = true;
-    var it = drag.it, cell = cellAt(e);
+    var it = drag.it, cell = cellAt(e), fp = finePx();
     drag.cell = cell;
     if (drag.mode === "move") {
-      setFC(it, Math.min(COLS * FINE - fW(it), Math.max(0, cell.c - drag.dc)));
-      setFR(it, Math.min(MAX_ROW * FINE, Math.max(0, cell.r - drag.dr)));
+      var nc = Math.min(COLS * FINE - fW(it), Math.max(0, cell.c - drag.dc)), nr = Math.min(MAX_ROW * FINE, Math.max(0, cell.r - drag.dr));
+      nc = Math.min(COLS * FINE - fW(it), Math.max(0, padSnap(nc, fW(it), "c", it, fp.c)));
+      nr = Math.min(MAX_ROW * FINE, Math.max(0, padSnap(nr, fH(it), "r", it, fp.r)));
+      setFC(it, nc); setFR(it, nr);
     } else {
-      setFW(it, Math.min(COLS * FINE - fC(it), Math.max((it.type === "label" ? 8 : 4) * FINE, cell.c - fC(it) + 1)));
-      setFH(it, Math.min(200 * FINE, Math.max(3 * FINE, cell.r - fR(it) + 1)));
+      var ew = padSnap(cell.c + 1, 0, "c", it, fp.c) - fC(it), eh = padSnap(cell.r + 1, 0, "r", it, fp.r) - fR(it);
+      setFW(it, Math.min(COLS * FINE - fC(it), Math.max((it.type === "label" ? 8 : 4) * FINE, ew)));
+      setFH(it, Math.min(200 * FINE, Math.max(3 * FINE, eh)));
     }
     padPlace(drag.node, it);
     var grid = $("event-grid"), need = fR(it) + fH(it) + 12 * FINE, have = grid.style.gridTemplateRows.match(/repeat\((\d+),\s*([\d.]+)px/);
