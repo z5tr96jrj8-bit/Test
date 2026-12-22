@@ -1470,6 +1470,11 @@ button:not(.sync-icon), select, textarea, .at-mode, .at-combo, .at-pick, input:n
 #home-menu.hm #btn-sync[data-st="send"] .dot { background: #4F8CFF; }
 #home-menu.hm #btn-sync[data-st="off"] .dot { background: #EAB308; }
 #home-menu.hm #btn-sync[data-st="err"] .dot { background: #DC3C41; }
+/* Accueil : la page tient dans l'écran (hauteur visible réelle de l'iPad), pas de défilement ni d'effet élastique.
+   S'il manque de place (petit écran), seul l'accueil défile à l'intérieur. */
+html:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])), body:has(#view-home:not([hidden]) #home-menu.hm:not([hidden])) { height: 100%; overflow: hidden !important; overscroll-behavior: none; }
+#view-home:has(#home-menu.hm:not([hidden])) { min-height: 0 !important; height: 100vh; height: 100dvh; overflow: hidden; }
+#home-menu.hm { min-height: 0 !important; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
 </style>
 </head>
 <body>
