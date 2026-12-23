@@ -5464,8 +5464,8 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   }
   if (window.ResizeObserver) new ResizeObserver(function () { atScalePad(); if (panelMode) padEditScale(); }).observe($("event-grid"));
   /* Géométrie du pad de la page de codage, reprise telle quelle dans « Modifier le panel » */
-  function padGeo() { try { var g = JSON.parse(localStorage.getItem("rl-padgeo") || "{}") || {}; return g.w === window.innerWidth && g.h === window.innerHeight ? g : {}; } catch (e) { return {}; } }
-  function padGeoSave(o) { try { var g = padGeo(); g.w = window.innerWidth; g.h = window.innerHeight; for (var k in o) g[k] = o[k]; localStorage.setItem("rl-padgeo", JSON.stringify(g)); } catch (e) {} }
+  function padGeo() { try { var g = JSON.parse(localStorage.getItem("rl-padgeo") || "{}") || {}; if (document.documentElement.classList.contains("is-app") && g.a !== 2) return {}; return g.w === window.innerWidth && g.h === window.innerHeight ? g : {}; } catch (e) { return {}; } }
+  function padGeoSave(o) { try { var g = padGeo(); g.w = window.innerWidth; g.h = window.innerHeight; if (document.documentElement.classList.contains("is-app")) g.a = 2; for (var k in o) g[k] = o[k]; localStorage.setItem("rl-padgeo", JSON.stringify(g)); } catch (e) {} }
   function padEditScale() {
     var grid = $("event-grid"), host = $("panel-host");
     if (!panelMode || $("view-panel").hidden) { padK = 1; return; }
