@@ -1525,9 +1525,51 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 .at-codes .pc { padding-left: 52px !important; }
 .at-codes .pc .st { flex: none; width: 28px; height: 26px; display: grid; place-items: center; margin-right: -4px; position: relative; }
 .at-codes .pc .st::after { content: ""; position: absolute; inset: -4px -6px; }
+/* Barre blanche du haut retirée : ses fonctions sont dans le menu ··· */
+#view-match .at-menu { display: none !important; }
+.at-more { margin-left: auto !important; margin-right: 6px; width: 38px; height: 28px; border: 0; border-radius: 6px; background: #454545; display: flex !important; align-items: center; justify-content: center; gap: 3px; padding: 0 !important; flex: none; }
+.at-more i { width: 4px; height: 4px; border-radius: 50%; background: #F2F2F2; }
+.pop .ph { padding: 8px 14px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #8A8A8A; }
+/* Couper le match */
+.at-seek .cut { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+#tl-body { position: relative; }
+.tl-cut { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.55); pointer-events: none; z-index: 4; }
+#clockbar { position: relative; overflow: visible !important; }
+.trim-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #252525; border-top: 1px solid #141414; padding: 6px 14px 6px; display: grid; gap: 6px; }
+.trim-ui[hidden] { display: none; }
+.tr-top { display: flex; align-items: center; height: 30px; }
+.tr-top .tr-tt { flex: 1; text-align: center; font-weight: 600; font-size: 13px; color: #F2F2F2; }
+.tr-no { border: 0; background: transparent; color: #F2F2F2; font-weight: 600; font-size: 13px; padding: 0 6px; height: 28px; }
+.tr-ok { border: 0; background: #FFCC00; color: #111; font-weight: 700; font-size: 13px; padding: 0 16px; height: 28px; border-radius: 6px; }
+.tr-strip { position: relative; height: 40px; margin: 0 12px; background: #3A3A3A; border-radius: 4px; touch-action: none; cursor: pointer; }
+.tr-ticks i { position: absolute; top: 3px; font: 500 9.5px "JetBrains Mono", ui-monospace, monospace; color: #9A9A9A; transform: translateX(-50%); font-style: normal; pointer-events: none; }
+.tr-ticks i::after { content: ""; position: absolute; left: 50%; top: 13px; width: 1px; height: 22px; background: #555; }
+.tr-sh { position: absolute; top: 0; bottom: 0; background: rgba(10,10,10,.72); pointer-events: none; }
+.tr-keep { position: absolute; top: -4px; bottom: -4px; border-top: 4px solid #FFCC00; border-bottom: 4px solid #FFCC00; pointer-events: none; }
+.tr-h { position: absolute; top: -4px; bottom: -4px; width: 18px; background: #FFCC00; display: grid; place-items: center; touch-action: none; }
+.tr-h.s { margin-left: -18px; border-radius: 6px 0 0 6px; }
+.tr-h.e { border-radius: 0 6px 6px 0; }
+.tr-h i { width: 7px; height: 7px; border-left: 2.5px solid #111; border-bottom: 2.5px solid #111; transform: rotate(45deg); margin-left: 3px; pointer-events: none; }
+.tr-h.e i { transform: rotate(-135deg); margin-left: -3px; }
+.tr-h::after, .tr-p::after { content: ""; position: absolute; inset: -6px -12px; }
+.tr-p { position: absolute; top: -4px; bottom: -4px; width: 12px; margin-left: -6px; background: #F2F2F2; border-radius: 4px; touch-action: none; }
+.tr-pl { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; color: #F2F2F2; font-size: 11px; font-weight: 600; pointer-events: none; overflow: hidden; }
+.tr-head { position: absolute; top: -8px; bottom: -8px; width: 2px; margin-left: -1px; background: #FFFFFF; pointer-events: none; }
+.tr-info { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; padding: 0 2px; min-height: 20px; }
+.tr-info .a, .tr-info .b { color: #FFCC00; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-info .m { color: #CFCFCF; }
+.tr-info button { border: 0; background: #454545; color: #F2F2F2; font-size: 11.5px; height: 22px; padding: 0 10px; border-radius: 5px; }
+.tr-info .rm { background: transparent; font-size: 15px; padding: 0 6px; }
+/* iPadOS 26 : en mode app, l'iPad floute le haut de la page sous l'heure. Il remplit cette zone d'une couleur unie
+   quand une bande fixe pleine largeur est collée en haut. Cette bande ne peint rien (background-clip: text) : la page ne change pas. */
+.ios-top-band { display: none; }
+@media (display-mode: standalone) { .ios-top-band { display: block; } }
+html.is-app .ios-top-band { display: block; }
+.ios-top-band { position: fixed; top: 0; left: 0; right: 0; height: 12px; background-color: #000; -webkit-background-clip: text; background-clip: text; color: transparent; z-index: 2147483647; pointer-events: none; }
 </style>
 </head>
 <body>
+<div class="ios-top-band" aria-hidden="true"></div>
 
 <!-- ================= Accueil ================= -->
 <div class="wrap" id="view-home">
@@ -3748,7 +3790,7 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   /* Petit menu « ⋯ » */
   function openPop(anchor, items) {
     var pop = $("pop"); pop.textContent = "";
-    items.forEach(function (it) { var b = el("button", it[2] ? "dg" : "", it[0]); b.type = "button"; b.addEventListener("click", function () { closePop(); it[1](); }); pop.appendChild(b); });
+    items.forEach(function (it) { if (it[1] === null) { pop.appendChild(el("div", "ph", it[0])); return; } var b = el("button", it[2] ? "dg" : "", it[0]); b.type = "button"; b.addEventListener("click", function () { closePop(); it[1](); }); pop.appendChild(b); });
     pop.hidden = false;
     var r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
     pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
@@ -5240,6 +5282,19 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   });
   atMode.appendChild(mtBtn);
   atTop.appendChild(atMode);
+  /* Menu ··· en haut à droite : remplace la barre blanche Fichier / Édition / … (gardée cachée) */
+  function atPickItems(i, labels) { return AT_MENUS[i][1]().filter(function (it) { return labels.indexOf(it[0]) >= 0; }); }
+  var atMore = atBtn("at-more", '<i></i><i></i><i></i>', "Plus d'options", function () {
+    var m = cur(), l = [["Fichier", null]].concat(atPickItems(0, ["Sauvegarder", "Exporter…", "Importer un match (fichier)", "Rapport du match"]));
+    l.push(["Édition", null], ["Annuler", atDoUndo]);
+    l.push(["Vidéo", null]);
+    if (m && isVideo(m)) l.push(["Couper le match…", trimOpen]);
+    l = l.concat(atPickItems(6, ["Changer la vidéo", "Coup d'envoi ici", "2e mi-temps ici"]));
+    l.push(["Panel", null]); l = l.concat(atPickItems(4, ["Renommer ce panel", "Dupliquer ce panel"]));
+    atPop(atMore, l);
+    var pop = $("pop"), r = atMore.getBoundingClientRect(); pop.style.left = Math.max(4, r.right - pop.offsetWidth) + "px";
+  }); atMore.dataset.mmenu = "1";
+  atTop.appendChild(atMore);
 
   /* ---- En-têtes de panneaux ---- */
   var atPH = el("div", "at-dh"); atPH.innerHTML = 'Panel<small id="at-pn"></small><span class="sp"></span>';
@@ -5324,6 +5379,96 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   ["pointerup", "pointercancel"].forEach(function (k) { atSeek.addEventListener(k, function () { atSeeking = false; }); });
   function atSeekPos() { var f = videoReady && isFinite(vid.duration) && vid.duration > 0 ? vid.currentTime / vid.duration : 0; $("at-seek-pr").style.width = "calc((100% - 16px) * " + f + ")"; $("at-seek-kn").style.left = "calc(8px + (100% - 16px) * " + f + " - 5px)"; }
   vid.addEventListener("timeupdate", atSeekPos); vid.addEventListener("loadedmetadata", function () { atSeekPos(); setTimeout(atFit, 30); var m = cur(); if (m) atRefresh(m); });
+
+  /* ---- Couper le match (façon iPhone) : début, fin et pause sautés à la lecture. La vidéo elle-même n'est pas modifiée. ---- */
+  var trimEdit = null, trimUI = null;
+  function trimDur() { return videoReady && isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0; }
+  function trimOf(m) { var t = m && m.trim; return t && typeof t.s === "number" && typeof t.e === "number" && t.e > t.s ? t : null; }
+  function trimCuts(t, dur) { var c = []; if (!t || !dur) return c; if (t.s > 0.5) c.push([0, t.s]); if (typeof t.p0 === "number" && typeof t.p1 === "number" && t.p1 > t.p0) c.push([t.p0, t.p1]); if (t.e < dur - 0.5) c.push([t.e, dur]); return c; }
+  function trimPaint() {
+    var m = cur(), dur = trimDur(), t = trimEdit || trimOf(m), cuts = m && isVideo(m) ? trimCuts(t, dur) : [];
+    atSeek.querySelectorAll(".cut").forEach(function (n) { n.remove(); });
+    var body = $("tl-body"); body.querySelectorAll(".tl-cut").forEach(function (n) { n.remove(); });
+    cuts.forEach(function (c) {
+      var a = c[0] / dur, w = (c[1] - c[0]) / dur, s = el("span", "cut"); s.style.left = "calc(8px + (100% - 16px) * " + a + ")"; s.style.width = "calc((100% - 16px) * " + w + ")"; atSeek.insertBefore(s, $("at-seek-kn"));
+      var ax = tlAxis(m).dur; if (!ax) return; var o = el("span", "tl-cut"); o.style.left = (c[0] / ax * 100) + "%"; o.style.width = ((c[1] - c[0]) / ax * 100) + "%"; body.appendChild(o);
+    });
+  }
+  vid.addEventListener("timeupdate", function () {
+    var m = cur(); if (trimEdit || !m || !isVideo(m) || !videoReady) return;
+    var t = trimOf(m); if (!t) return; var x = vid.currentTime;
+    if (x < t.s - 0.25) seekTo(t.s);
+    else if (typeof t.p0 === "number" && typeof t.p1 === "number" && x > t.p0 && x < t.p1 - 0.25) seekTo(t.p1);
+    else if (x > t.e + 0.25) { try { vid.pause(); } catch (e) {} seekTo(t.e); }
+  });
+  vid.addEventListener("loadedmetadata", function () { setTimeout(trimPaint, 60); });
+  function trimFmt(sec) { return fmtLong(sec); }
+  function trimOpen() {
+    var m = cur(), dur = trimDur();
+    if (!m || !isVideo(m) || !dur) { showToast("Ouvre d'abord la vidéo du match.", false); return; }
+    var t0 = trimOf(m);
+    trimEdit = t0 ? { s: t0.s, e: t0.e, p0: typeof t0.p0 === "number" ? t0.p0 : null, p1: typeof t0.p1 === "number" ? t0.p1 : null } : { s: 0, e: dur, p0: null, p1: null };
+    try { vid.pause(); } catch (e) {}
+    if (!trimUI) trimBuild();
+    trimUI.hidden = false; $("clockbar").classList.add("trimming"); trimRender();
+  }
+  function trimClose() { trimEdit = null; if (trimUI) trimUI.hidden = true; $("clockbar").classList.remove("trimming"); trimPaint(); }
+  function trimBuild() {
+    trimUI = el("div", "trim-ui"); trimUI.hidden = true;
+    var top = el("div", "tr-top");
+    var no = atBtn("tr-no", "Annuler", null, trimClose), ok = atBtn("tr-ok", "OK", null, function () {
+      var m = cur(), dur = trimDur(), t = trimEdit; if (!m || !t) { trimClose(); return; }
+      var keep = t.s > 0.5 || t.e < dur - 0.5 || t.p0 != null;
+      if (keep) m.trim = { s: Math.round(t.s * 10) / 10, e: Math.round(t.e * 10) / 10, p0: t.p0 != null ? Math.round(t.p0 * 10) / 10 : null, p1: t.p1 != null ? Math.round(t.p1 * 10) / 10 : null };
+      else delete m.trim;
+      touch(m); trimClose(); seekTo(m.trim ? m.trim.s : 0); showToast(keep ? "Match coupé. Ta vidéo n'est pas modifiée." : "Coupe retirée.", false);
+    });
+    top.appendChild(no); top.appendChild(el("span", "tr-tt", "Couper le match")); top.appendChild(ok);
+    var strip = el("div", "tr-strip"); strip.innerHTML = '<span class="tr-ticks"></span><span class="tr-sh l"></span><span class="tr-sh r"></span><span class="tr-sh p"></span><span class="tr-keep"></span><span class="tr-h s" data-h="s"><i></i></span><span class="tr-h e" data-h="e"><i></i></span><span class="tr-p" data-h="p0"></span><span class="tr-p" data-h="p1"></span><span class="tr-pl"></span><span class="tr-head"></span>';
+    var info = el("div", "tr-info"); info.innerHTML = '<span class="a"></span><span class="m"></span><span class="b"></span>';
+    trimUI.appendChild(top); trimUI.appendChild(strip); trimUI.appendChild(info);
+    $("clockbar").appendChild(trimUI);
+    var drag = null;
+    function tAt(e) { var r = strip.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * trimDur(); }
+    strip.addEventListener("pointerdown", function (e) {
+      var h = e.target.closest("[data-h]"); e.preventDefault();
+      if (h) { drag = h.dataset.h; try { strip.setPointerCapture(e.pointerId); } catch (x) {} return; }
+      seekTo(tAt(e)); trimRender();
+    });
+    strip.addEventListener("pointermove", function (e) {
+      if (!drag || !trimEdit) return; var t = trimEdit, x = tAt(e), dur = trimDur(), gap = Math.min(10, dur / 50);
+      if (drag === "s") t.s = Math.max(0, Math.min(x, t.e - gap * 2));
+      if (drag === "e") t.e = Math.min(dur, Math.max(x, t.s + gap * 2));
+      if (drag === "p0") t.p0 = Math.max(t.s + gap, Math.min(x, t.p1 - gap));
+      if (drag === "p1") t.p1 = Math.min(t.e - gap, Math.max(x, t.p0 + gap));
+      if (t.p0 != null) { t.p0 = Math.max(t.s + gap, Math.min(t.p0, t.e - gap * 2)); t.p1 = Math.max(t.p0 + gap, Math.min(t.p1, t.e - gap)); }
+      seekTo(t[drag]); trimRender();
+    });
+    ["pointerup", "pointercancel"].forEach(function (k) { strip.addEventListener(k, function () { drag = null; }); });
+    info.addEventListener("click", function (e) {
+      var t = trimEdit; if (!t) return;
+      if (e.target.closest(".add")) { var mid = t.s + (t.e - t.s) * 0.47, len = Math.min(15 * 60, (t.e - t.s) / 6); t.p0 = mid; t.p1 = Math.min(t.e - 10, mid + len); trimRender(); }
+      if (e.target.closest(".rm")) { t.p0 = t.p1 = null; trimRender(); }
+    });
+    vid.addEventListener("timeupdate", function () { if (trimEdit) trimRender(); });
+  }
+  function trimRender() {
+    var t = trimEdit, dur = trimDur(); if (!t || !dur || !trimUI) return;
+    var P = function (x) { return (x / dur * 100) + "%"; }, q = function (c) { return trimUI.querySelector(c); };
+    q(".tr-sh.l").style.cssText = "left:0;width:" + P(t.s);
+    q(".tr-sh.r").style.cssText = "left:" + P(t.e) + ";right:0";
+    q(".tr-keep").style.cssText = "left:" + P(t.s) + ";width:" + P(t.e - t.s);
+    q(".tr-h.s").style.left = P(t.s); q(".tr-h.e").style.left = P(t.e);
+    var hasP = t.p0 != null, ps = trimUI.querySelectorAll(".tr-p");
+    q(".tr-sh.p").style.cssText = hasP ? "left:" + P(t.p0) + ";width:" + P(t.p1 - t.p0) : "display:none";
+    ps[0].style.cssText = hasP ? "left:" + P(t.p0) : "display:none"; ps[1].style.cssText = hasP ? "left:" + P(t.p1) : "display:none";
+    q(".tr-pl").style.cssText = hasP ? "left:" + P(t.p0) + ";width:" + P(t.p1 - t.p0) : "display:none"; q(".tr-pl").textContent = hasP ? "Pause" : "";
+    q(".tr-head").style.left = P(vid.currentTime || 0);
+    var tk = q(".tr-ticks"); if (!tk.childNodes.length || tk.dataset.d !== String(Math.round(dur))) { tk.textContent = ""; tk.dataset.d = String(Math.round(dur)); for (var m15 = 15 * 60; m15 < dur; m15 += 15 * 60) { var g = el("i", "", Math.round(m15 / 60) + ""); g.style.left = P(m15); tk.appendChild(g); } }
+    q(".tr-info .a").textContent = "Début " + trimFmt(t.s); q(".tr-info .b").textContent = "Fin " + trimFmt(t.e);
+    q(".tr-info .m").innerHTML = hasP ? 'Pause coupée ' + trimFmt(t.p0) + ' – ' + trimFmt(t.p1) + ' <button type="button" class="rm" aria-label="Ne pas couper la pause">×</button>' : '<button type="button" class="add">+ Couper la pause</button>';
+    trimPaint();
+  }
 
   /* ---- Colonne de droite ---- */
   var atSide = el("div", "at-side");
@@ -5496,6 +5641,7 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
         bl[j].classList.toggle("wide", w >= 54);
       }
     }
+    trimPaint();
     var sc = $("tl-scroll"), pps = tlDur > 0 ? sc.clientWidth * prefs.tlZoom / tlDur : 0;
     atPps.textContent = (pps >= 10 ? Math.round(pps) : String(Math.round(pps * 10) / 10).replace(".", ",")) + " px/s";
     if (document.activeElement !== atRange) atRange.value = String(prefs.tlZoom);
