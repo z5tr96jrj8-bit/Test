@@ -1491,6 +1491,33 @@ html.is-app #view-match, html.is-app #view-sort, html.is-app #view-panel:not([hi
 html.is-app #home-menu.hm, html.is-app #home-projects, html.is-app #home-new, html.is-app #view-project {
   height: calc(100vh - env(safe-area-inset-top, 0px)) !important; height: calc(100dvh - env(safe-area-inset-top, 0px)) !important; }
 html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
+/* Page Analyse : colonne de droite refaite (Filtre + Gardés, onglets texte, codes en 4 blocs) */
+.at-sh2 { display: none !important; }
+.at-codes .pr .ck, .at-codes .pg .ck { color: #111; }
+.at-codes .pr .ck:has(svg), .at-codes .pg .ck:has(svg) { background: #F2F2F2; }
+.at-sh1 { height: 32px; }
+.at-sh1 .at-tg { width: auto; height: 22px; margin: 0; padding: 0 9px; border-radius: 6px; background: #474747; font-size: 11.5px; font-weight: 600; }
+.at-sh1 .at-tg.on { background: #F2F2F2; color: #111; }
+.at-tabs { gap: 0 !important; margin: 8px; padding: 2px !important; background: #1E1E1E; border-radius: 6px; }
+.at-tabs button { height: 24px !important; background: transparent !important; color: #CFCFCF !important; font-size: 11.5px; font-weight: 600; border-radius: 5px !important; }
+.at-tabs button.on { background: #F2F2F2 !important; color: #111 !important; }
+.at-codes { background: #2B2B2B !important; }
+.at-codes .pg { height: 28px; display: flex; align-items: center; gap: 8px; margin: 6px 6px 2px; padding: 0 10px 0 8px; border-radius: 5px; background: #3E3E3E; box-shadow: inset 3px 0 0 var(--bc, #888); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.at-codes .pg:first-child { margin-top: 6px; }
+.at-codes .pg .gn { flex: 1; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #F2F2F2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-codes .pg .gc { font-size: 11px; color: #9A9A9A; flex: none; }
+.at-codes .ck { width: 14px; height: 14px; border: 1.5px solid #E9E9E9; border-radius: 3px; flex: none; display: grid; place-items: center; color: #111; position: relative; }
+.at-codes .ck:has(svg) { background: #F2F2F2; }
+.at-codes .ck.part b { width: 7px; height: 2px; background: #E9E9E9; }
+.at-codes .ck::after { content: ""; position: absolute; inset: -8px -6px; }
+.at-codes .pr { height: 26px !important; border-top: 0 !important; padding: 0 10px 0 28px !important; gap: 8px !important; }
+.at-codes .pr .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.at-codes .pr .nm { font-weight: 600; color: #F2F2F2; }
+.at-codes .pr .ct { flex: none; min-width: 18px; text-align: right; font: 600 11.5px "Open Sans", -apple-system, Arial, sans-serif; color: #F2F2F2; }
+.at-codes .pr.zero .nm, .at-codes .pr.zero .ct { color: #858585; font-weight: 400; }
+.at-codes .pr.sel { background: #3D3D3D; border-radius: 4px; margin: 0 4px; padding-left: 24px !important; }
+.at-codes .pr.sel .ct { color: #1E9BF0; }
+.at-codes .pc { padding-left: 52px !important; }
 </style>
 </head>
 <body>
@@ -5081,8 +5108,8 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   function atBtn(cls, html, title, fn) { var b = el("button", cls); b.type = "button"; b.innerHTML = html; if (title) { b.title = title; b.setAttribute("aria-label", title); } if (fn) b.addEventListener("click", fn); return b; }
   function atSpan(cls, html) { var s = el("span", cls); if (html) s.innerHTML = html; return s; }
   var AT_KEY = "rl-atelier.v1", at = { hidden: {}, tab: "codes", open: null, star: false, lay: "code", zoomSet: false };
-  try { var atS = JSON.parse(localStorage.getItem(AT_KEY) || "null"); if (atS) { at.hidden = atS.hidden || {}; at.lay = atS.lay === "ana" ? "ana" : "code"; at.zoomSet = !!atS.zoomSet; } } catch (e) {}
-  function atSave() { try { localStorage.setItem(AT_KEY, JSON.stringify({ hidden: at.hidden, lay: at.lay, zoomSet: at.zoomSet })); } catch (e) {} }
+  try { var atS = JSON.parse(localStorage.getItem(AT_KEY) || "null"); if (atS) { at.hidden = atS.hidden || {}; at.lay = atS.lay === "ana" ? "ana" : "code"; at.zoomSet = !!atS.zoomSet; at.shut = atS.shut || {}; } } catch (e) {}
+  function atSave() { try { localStorage.setItem(AT_KEY, JSON.stringify({ hidden: at.hidden, lay: at.lay, zoomSet: at.zoomSet, shut: at.shut || {} })); } catch (e) {} }
   var atUndo = null;
   var atVM = $("view-match"); atVM.classList.add("at");
   document.body.appendChild($("pop"));
@@ -5292,42 +5319,74 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 
   /* ---- Colonne de droite ---- */
   var atSide = el("div", "at-side");
-  atSide.innerHTML = '<div class="at-sh">' + atIc("funnel", 14) + 'Filtre</div>';
+  atSide.innerHTML = '<div class="at-sh at-sh1">' + atIc("funnel", 14) + 'Filtre<span class="sp"></span></div>';
   var atStarBtn = atBtn("at-tg", atIc("star", 12, "#FFD23F") + "Gardés", "N'afficher que les clips gardés", function () { if (!atProject()) { showToast("Ajoute ce match à un projet pour garder des clips.", false); return; } at.star = !at.star; renderLog(cur()); });
-  atSide.appendChild(atStarBtn);
-  var atSh2 = el("div", "at-sh"); atSh2.innerHTML = atIc("gear", 14) + 'Paramètres<span class="sp"></span><span class="ct" id="at-count"></span>'; atSide.appendChild(atSh2);
+  atSide.firstChild.appendChild(atStarBtn);
+  var atSh2 = el("div", "at-sh at-sh2"); atSh2.innerHTML = atIc("gear", 14) + 'Paramètres<span class="sp"></span><span class="ct" id="at-count"></span>'; atSide.appendChild(atSh2);
   var atTabs = el("div", "at-tabs");
-  [["cur", "selbox", "Zone et note du clip"], ["codes", "tag", "Codes"], ["last", "clock", "Derniers tags"], ["sum", "layers", "Bilan"]].forEach(function (t) { var b = atBtn("", atIc(t[1], 15), t[2], function () { atSetTab(t[0]); }); b.dataset.t = t[0]; atTabs.appendChild(b); });
+  [["codes", "Codes", "Codes"], ["cur", "Clip", "Zone et note du clip"], ["last", "Derniers", "Derniers tags"], ["sum", "Bilan", "Bilan"]].forEach(function (t) { var b = atBtn("", t[1], t[2], function () { atSetTab(t[0]); }); b.dataset.t = t[0]; atTabs.appendChild(b); });
   atSide.appendChild(atTabs);
   var atCodes = el("div", "at-codes"); atCodes.id = "at-codes";
   $("bottom").insertBefore(atCodes, $("bottom").firstChild); $("bottom").insertBefore(atSide, atCodes);
   atCodes.addEventListener("click", function (e) {
-    var m = cur(), row = e.target.closest("[data-k]"), clip = e.target.closest("[data-c]"); if (!m) return;
+    var m = cur(), row = e.target.closest("[data-k]"), clip = e.target.closest("[data-c]"), gh = e.target.closest("[data-g]"); if (!m) return;
+    if (gh) {
+      var g = gh.dataset.g; at.shut = at.shut || {};
+      if (e.target.closest(".ck")) { var keys = atBlockKeys(m, g), allOn = keys.every(function (k) { return !at.hidden[k]; }); keys.forEach(function (k) { if (allOn) at.hidden[k] = 1; else delete at.hidden[k]; }); atSave(); renderLog(m); return; }
+      if (at.shut[g]) delete at.shut[g]; else at.shut[g] = 1; atSave(); atRenderCodes(m); return;
+    }
     if (clip) { var t = findTag(m, clip.dataset.c); if (!t) return; tlEdit = null; currentTagId = t.id; renderCurrent(m); renderLog(m); if (isVideo(m) && videoReady && t.v != null) playClips([clipOf(m, t)]); return; }
     if (!row) return; var k = row.dataset.k;
     if (e.target.closest(".ck")) { if (at.hidden[k]) delete at.hidden[k]; else at.hidden[k] = 1; atSave(); renderLog(m); return; }
     at.open = at.open === k ? null : k; atRenderCodes(m);
   });
   function atShown(m, t) { return !at.star || atIsStar(m, t); }
+  /* Colonne de droite : codes groupés en 4 blocs (Offensive, Défensive, Transitions, Coups de pied arrêtés), d'après le nom du code */
+  var AT_BLOCKS = [["off", "Offensive", "#ECECEC"], ["def", "Défensive", "#4660A0"], ["tr", "Transitions", "#6E7E9A"], ["cpa", "Coups de pied arrêtés", "#A0B0CC"]];
+  function atBlockOf(label) {
+    var s = String(label || "").toUpperCase();
+    if (/TRANSITION/.test(s)) return "tr";
+    if (/CORNER|FREE.?KICK|COUP FRANC|COUP DE PIED|PENALTY|PÉNALTY|TOUCHE|THROW|SET.?PIECE|\bCPA\b/.test(s)) return "cpa";
+    if (/DEFEN|DÉFEN|PRESSING|CONCED|ENCAISS/.test(s)) return "def";
+    return "off";
+  }
+  function atIsGoalCode(label) { return /^\s*(GOAL(?!\s*KICK)|BUT\b)/i.test(String(label || "")); }
+  function atBlocks(m) {
+    var by = { off: [], def: [], tr: [], cpa: [] };
+    tlRows(m).forEach(function (r) { by[atBlockOf(r.label)].push(r); });
+    for (var g in by) by[g] = by[g].map(function (r, i) { return [atIsGoalCode(r.label) ? 1 : 0, i, r]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    return by;
+  }
+  function atBlockKeys(m, g) { return (atBlocks(m)[g] || []).map(function (r) { return r.key; }); }
   function atRenderCodes(m) {
-    var rows = tlRows(m), ct = currentTag(), selKey = null, total = 0;
+    var by = atBlocks(m), ct = currentTag(), selKey = null, total = 0; at.shut = at.shut || {};
     atCodes.textContent = "";
-    rows.forEach(function (r) {
-      var tags = r.tags.filter(function (t) { return atShown(m, t); }); total += tags.length;
-      if (ct && r.tags.indexOf(ct) >= 0) selKey = r.key;
-      var d = el("div", "pr" + (ct && r.tags.indexOf(ct) >= 0 ? " sel" : "") + (at.open === r.key ? " open" : "")); d.dataset.k = r.key;
-      d.innerHTML = atIc(at.open === r.key ? "chevd" : "chevr", 11, "#AFAFAF", 2.2) + '<span class="ck">' + (at.hidden[r.key] ? "" : atIc("check", 10, null, 3)) + '</span><span class="pill">' + tags.length + '</span>';
-      var nm = el("span", "nm", r.label); d.appendChild(nm); var sw = el("i", "sw"); sw.style.background = r.color; d.appendChild(sw);
-      atCodes.appendChild(d);
-      if (at.open === r.key) {
-        if (!tags.length) atCodes.appendChild(el("div", "pc none", "Aucun clip."));
-        tags.slice().sort(function (a, b) { return (tlPos(m, a) || 0) - (tlPos(m, b) || 0); }).forEach(function (t, i) {
-          var c = el("button", "pc" + (t.id === currentTagId ? " on" : "")); c.type = "button"; c.dataset.c = t.id;
-          c.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tm">' + fmt(matchTime(t.p, t.t)) + '</span>' + (atIsStar(m, t) ? atIc("star", 11, "#FFD23F") : "");
-          c.appendChild(el("span", "x", (t.res ? t.res : "") + (t.note ? (t.res ? " · " : "") + t.note : "")));
-          atCodes.appendChild(c);
-        });
-      }
+    AT_BLOCKS.forEach(function (B) {
+      var rows = by[B[0]]; if (!rows.length) return;
+      var shut = !!at.shut[B[0]], nOn = rows.filter(function (r) { return !at.hidden[r.key]; }).length;
+      var h = el("div", "pg" + (shut ? " shut" : "")); h.dataset.g = B[0]; h.style.setProperty("--bc", B[2]);
+      h.innerHTML = atIc(shut ? "chevr" : "chevd", 12, "#AFAFAF", 2.4) + '<span class="ck' + (nOn && nOn < rows.length ? " part" : "") + '">' + (nOn === rows.length ? atIc("check", 10, null, 3) : nOn ? "<b></b>" : "") + '</span>';
+      h.appendChild(el("span", "gn", B[1])); h.appendChild(el("span", "gc", rows.length + (rows.length > 1 ? " codes" : " code")));
+      atCodes.appendChild(h);
+      rows.forEach(function (r) {
+        var tags = r.tags.filter(function (t) { return atShown(m, t); }); total += tags.length;
+        if (ct && r.tags.indexOf(ct) >= 0) selKey = r.key;
+        if (shut) return;
+        var d = el("div", "pr" + (ct && r.tags.indexOf(ct) >= 0 ? " sel" : "") + (at.open === r.key ? " open" : "") + (tags.length ? "" : " zero")); d.dataset.k = r.key;
+        d.innerHTML = '<span class="ck">' + (at.hidden[r.key] ? "" : atIc("check", 10, null, 3)) + '</span>';
+        var dot = el("i", "dot"); dot.style.background = r.color; d.appendChild(dot);
+        d.appendChild(el("span", "nm", r.label)); d.appendChild(el("span", "ct", String(tags.length)));
+        atCodes.appendChild(d);
+        if (at.open === r.key) {
+          if (!tags.length) atCodes.appendChild(el("div", "pc none", "Aucun clip."));
+          tags.slice().sort(function (a, b) { return (tlPos(m, a) || 0) - (tlPos(m, b) || 0); }).forEach(function (t, i) {
+            var c = el("button", "pc" + (t.id === currentTagId ? " on" : "")); c.type = "button"; c.dataset.c = t.id;
+            c.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tm">' + fmt(matchTime(t.p, t.t)) + '</span>' + (atIsStar(m, t) ? atIc("star", 11, "#FFD23F") : "");
+            c.appendChild(el("span", "x", (t.res ? t.res : "") + (t.note ? (t.res ? " · " : "") + t.note : "")));
+            atCodes.appendChild(c);
+          });
+        }
+      });
     });
     $("at-count").textContent = total + (total > 1 ? " tags" : " tag");
     atStarBtn.classList.toggle("on", at.star);
