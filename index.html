@@ -1531,9 +1531,9 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 .at-more i { width: 4px; height: 4px; border-radius: 50%; background: #F2F2F2; }
 .pop .ph { padding: 8px 14px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #8A8A8A; }
 /* Couper le match */
-.at-seek .cut { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.6); pointer-events: none; z-index: 2; }
+.at-seek .cut { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: #FFCC00; pointer-events: none; z-index: 2; }
 #tl-body { position: relative; }
-.tl-cut { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.55); pointer-events: none; z-index: 4; }
+.tl-cut { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #FFCC00; pointer-events: none; z-index: 4; }
 #clockbar { position: relative; overflow: visible !important; }
 .trim-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #252525; border-top: 1px solid #141414; padding: 6px 14px 6px; display: grid; gap: 6px; }
 .trim-ui[hidden] { display: none; }
@@ -2917,7 +2917,7 @@ html.is-app .ios-top-band { display: block; }
     $("period").classList.toggle("live-on", live);
     if (c.textContent !== txt) c.textContent = txt;
     c.classList.toggle("paused", paused);
-    var nowT = isVideo(m) ? videoPos(m) : (m.phase === "pre" ? 0 : matchTime(m.period, periodSec(m)));
+    var nowT = isVideo(m) ? tvMap(m, videoPos(m)) : (m.phase === "pre" ? 0 : matchTime(m.period, periodSec(m)));
     if (!isVideo(m) && nowT + 30 > tlDur) renderTimeline(m);
     var frac = Math.max(0, Math.min(1, nowT / tlDur));
     $("tl-playhead").style.setProperty("--p", String(frac));
@@ -3444,15 +3444,29 @@ html.is-app .ios-top-band { display: block; }
     return { dur: dur, now: now };
   }
   function tlPos(m, t) { return isVideo(m) ? t.v : matchTime(t.p, t.t); }
+  /* Match coupé : les parties coupées ne s'affichent plus (barre de lecture et ligne de temps). Temps vidéo -> temps affiché. */
+  function tvSegs(m) {
+    if (!m || !isVideo(m) || !videoReady || !isFinite(vid.duration) || !(vid.duration > 0) || trimEdit) return null;
+    var t = trimOf(m); if (!t) return null;
+    var a = Math.max(0, t.s), b = Math.min(t.e, vid.duration); if (!(b > a)) return null;
+    if (typeof t.p0 === "number" && typeof t.p1 === "number" && t.p1 > t.p0 && t.p0 > a && t.p1 < b) return [[a, t.p0], [t.p1, b]];
+    return [[a, b]];
+  }
+  function tvLen(m) { var sg = tvSegs(m); if (!sg) return videoReady && isFinite(vid.duration) ? vid.duration : 0; return sg.reduce(function (n, g) { return n + g[1] - g[0]; }, 0); }
+  function tvMap(m, x) { var sg = tvSegs(m); if (!sg) return x; var acc = 0; for (var i = 0; i < sg.length; i++) { if (x < sg[i][0]) return acc; if (x <= sg[i][1]) return acc + x - sg[i][0]; acc += sg[i][1] - sg[i][0]; } return acc; }
+  function tvUnmap(m, d) { var sg = tvSegs(m); if (!sg) return d; var acc = 0; for (var i = 0; i < sg.length; i++) { var L = sg[i][1] - sg[i][0]; if (d <= acc + L) return sg[i][0] + Math.max(0, d - acc); acc += L; } return sg[sg.length - 1][1]; }
+  function tvIn(m, x) { var sg = tvSegs(m); if (!sg) return true; return sg.some(function (g) { return x >= g[0] - 0.5 && x <= g[1] + 0.5; }); }
   function renderTimeline(m) {
-    var ax = tlAxis(m);
+    var ax = tlAxis(m), sgs = tvSegs(m);
+    if (sgs) ax = { dur: tvLen(m), now: tvMap(m, ax.now), cut: true };
     tlDur = ax.dur;
     var ticks = $("tl-ticks"); ticks.textContent = "";
     applyTlView();
     var vis = ax.dur / prefs.tlZoom, STEPS = [5, 10, 30, 60, 120, 300, 600, 900, 1800], step = 3600;
     for (var si = 0; si < STEPS.length; si++) if (vis / STEPS[si] <= 9) { step = STEPS[si]; break; }
     for (var s = 0; s < ax.dur - step * 0.4; s += step) {
-      var tk = el("span", "tl-tick", step % 60 === 0 ? Math.round(s / 60) + " min" : (ax.dur >= 60 ? fmt(s) : s + " s"));
+      var rs = ax.cut ? tvUnmap(m, s) : s;
+      var tk = el("span", "tl-tick", ax.cut ? fmt(rs) : step % 60 === 0 ? Math.round(s / 60) + " min" : (ax.dur >= 60 ? fmt(s) : s + " s"));
       tk.style.left = (s / ax.dur * 100) + "%";
       ticks.appendChild(tk);
     }
@@ -3478,14 +3492,16 @@ html.is-app .ios-top-band { display: block; }
       track.style.background = tint(r.color, 0.16);
       r.tags.slice().sort(function (a, b) { return (tlPos(m, a) || 0) - (tlPos(m, b) || 0); }).forEach(function (t, ti) {
         var x = tlPos(m, t); if (x == null) return;
-        var x0 = Math.max(0, x - pre(t));
+        if (ax.cut && !tvIn(m, x)) return;
+        var x0 = Math.max(0, x - pre(t)), x1 = x + post(t);
+        if (ax.cut) { x0 = tvMap(m, x0); x1 = tvMap(m, x1); x = tvMap(m, x); }
         var b = el("button", "tl-block" + (t.id === currentTagId ? " is-current" : "") + (t.id === tlEdit ? " editing" : ""));
         b.type = "button"; b.dataset.tl = t.id;
         b.style.background = r.color; b.style.color = textOn(r.color);
         b.textContent = String(ti + 1);
         if (t.id === tlEdit) { var hl = el("span", "tl-h l"); hl.dataset.h = "l"; var hr2 = el("span", "tl-h r"); hr2.dataset.h = "r"; b.appendChild(hl); b.appendChild(hr2); }
         b.style.left = Math.min(100, x0 / ax.dur * 100) + "%";
-        b.style.width = Math.max(0, (x + post(t) - x0) / ax.dur * 100) + "%";
+        b.style.width = Math.max(0, (x1 - x0) / ax.dur * 100) + "%";
         b.setAttribute("aria-label", tagLabel(t) + " numéro " + (ti + 1) + ", " + fmt(matchTime(t.p, t.t)));
         track.appendChild(b);
       });
@@ -4415,11 +4431,12 @@ html.is-app .ios-top-band { display: block; }
     if (!d.moved && Math.abs(e.clientX - d.sx) < 4) return;
     d.moved = true;
     var ds = (e.clientX - d.sx) * d.spp, len = d.oe - d.os;
-    if (d.mode === "move") { d.ns = Math.min(Math.max(0, tlDur - len), Math.max(0, d.os + ds)); d.ne = d.ns + len; }
+    var mm = cur(), full = mm && tvSegs(mm) ? vid.duration : tlDur;
+    if (d.mode === "move") { d.ns = Math.min(Math.max(0, full - len), Math.max(0, d.os + ds)); d.ne = d.ns + len; }
     else if (d.mode === "l") { d.ns = Math.min(d.oe - 1, Math.max(0, d.os + ds)); d.ne = d.oe; }
-    else { d.ne = Math.max(d.os + 1, Math.min(tlDur, d.oe + ds)); d.ns = d.os; }
-    d.node.style.left = (d.ns / tlDur * 100) + "%";
-    d.node.style.width = ((d.ne - d.ns) / tlDur * 100) + "%";
+    else { d.ne = Math.max(d.os + 1, Math.min(full, d.oe + ds)); d.ns = d.os; }
+    d.node.style.left = (tvMap(mm, d.ns) / tlDur * 100) + "%";
+    d.node.style.width = ((tvMap(mm, d.ne) - tvMap(mm, d.ns)) / tlDur * 100) + "%";
   });
   function endTlDrag() {
     var d = tlDrag; if (!d) return;
@@ -4476,7 +4493,7 @@ html.is-app .ios-top-band { display: block; }
       if (e.target.closest(".tl-label")) return;
       var lr = $("tl-scroll").getBoundingClientRect();
       if (e.clientX < lr.left + tlLabelW() || r.width <= 0) return;
-      seekTo(Math.min(1, (e.clientX - r.left) / r.width) * tlDur);
+      seekTo(tvUnmap(m, Math.min(1, (e.clientX - r.left) / r.width) * tlDur));
     }
   });
   (function () {
@@ -5372,12 +5389,12 @@ html.is-app .ios-top-band { display: block; }
   /* ---- Barre de lecture : curseur avec repères des tags ---- */
   var atSeek = el("div", "at-seek"); atSeek.innerHTML = '<span class="tr"></span><span class="pr" id="at-seek-pr"></span><span id="at-seek-mk"></span><span class="kn" id="at-seek-kn"></span>';
   $("clockbar").insertBefore(atSeek, $("clockbar").firstChild);
-  function atSeekAt(e) { if (!videoReady || !isFinite(vid.duration)) return; var r = atSeek.getBoundingClientRect(); stopPlayback(); seekTo(Math.max(0, Math.min(1, (e.clientX - r.left - 8) / (r.width - 16))) * vid.duration); atSeekPos(); }
+  function atSeekAt(e) { if (!videoReady || !isFinite(vid.duration)) return; var m = cur(), r = atSeek.getBoundingClientRect(); stopPlayback(); seekTo(tvUnmap(m, Math.max(0, Math.min(1, (e.clientX - r.left - 8) / (r.width - 16))) * tvLen(m))); atSeekPos(); }
   var atSeeking = false;
   atSeek.addEventListener("pointerdown", function (e) { atSeeking = true; try { atSeek.setPointerCapture(e.pointerId); } catch (x) {} atSeekAt(e); });
   atSeek.addEventListener("pointermove", function (e) { if (atSeeking) atSeekAt(e); });
   ["pointerup", "pointercancel"].forEach(function (k) { atSeek.addEventListener(k, function () { atSeeking = false; }); });
-  function atSeekPos() { var f = videoReady && isFinite(vid.duration) && vid.duration > 0 ? vid.currentTime / vid.duration : 0; $("at-seek-pr").style.width = "calc((100% - 16px) * " + f + ")"; $("at-seek-kn").style.left = "calc(8px + (100% - 16px) * " + f + " - 5px)"; }
+  function atSeekPos() { var m = cur(), L = tvLen(m), f = videoReady && L > 0 ? Math.max(0, Math.min(1, tvMap(m, vid.currentTime) / L)) : 0; $("at-seek-pr").style.width = "calc((100% - 16px) * " + f + ")"; $("at-seek-kn").style.left = "calc(8px + (100% - 16px) * " + f + " - 5px)"; }
   vid.addEventListener("timeupdate", atSeekPos); vid.addEventListener("loadedmetadata", function () { atSeekPos(); setTimeout(atFit, 30); var m = cur(); if (m) atRefresh(m); });
 
   /* ---- Couper le match (façon iPhone) : début, fin et pause sautés à la lecture. La vidéo elle-même n'est pas modifiée. ---- */
@@ -5386,14 +5403,15 @@ html.is-app .ios-top-band { display: block; }
   function trimOf(m) { var t = m && m.trim; return t && typeof t.s === "number" && typeof t.e === "number" && t.e > t.s ? t : null; }
   function trimCuts(t, dur) { var c = []; if (!t || !dur) return c; if (t.s > 0.5) c.push([0, t.s]); if (typeof t.p0 === "number" && typeof t.p1 === "number" && t.p1 > t.p0) c.push([t.p0, t.p1]); if (t.e < dur - 0.5) c.push([t.e, dur]); return c; }
   function trimPaint() {
-    var m = cur(), dur = trimDur(), t = trimEdit || trimOf(m), cuts = m && isVideo(m) ? trimCuts(t, dur) : [];
+    var m = cur(), sg = tvSegs(m);
     atSeek.querySelectorAll(".cut").forEach(function (n) { n.remove(); });
     var body = $("tl-body"); body.querySelectorAll(".tl-cut").forEach(function (n) { n.remove(); });
-    cuts.forEach(function (c) {
-      var a = c[0] / dur, w = (c[1] - c[0]) / dur, s = el("span", "cut"); s.style.left = "calc(8px + (100% - 16px) * " + a + ")"; s.style.width = "calc((100% - 16px) * " + w + ")"; atSeek.insertBefore(s, $("at-seek-kn"));
-      var ax = tlAxis(m).dur; if (!ax) return; var o = el("span", "tl-cut"); o.style.left = (c[0] / ax * 100) + "%"; o.style.width = ((c[1] - c[0]) / ax * 100) + "%"; body.appendChild(o);
-    });
+    if (!sg || sg.length < 2) return;
+    var f = (sg[0][1] - sg[0][0]) / tvLen(m);
+    var s = el("span", "cut"); s.title = "Pause coupée"; s.style.left = "calc(8px + (100% - 16px) * " + f + ")"; atSeek.insertBefore(s, $("at-seek-mk"));
+    var o = el("span", "tl-cut"); o.title = "Pause coupée"; o.style.left = (f * 100) + "%"; body.appendChild(o);
   }
+  function trimRedraw() { var m = cur(); if (!m) return; renderTimeline(m); try { atRefresh(m); } catch (e) {} atSeekPos(); trimPaint(); }
   vid.addEventListener("timeupdate", function () {
     var m = cur(); if (trimEdit || !m || !isVideo(m) || !videoReady) return;
     var t = trimOf(m); if (!t) return; var x = vid.currentTime;
@@ -5401,7 +5419,7 @@ html.is-app .ios-top-band { display: block; }
     else if (typeof t.p0 === "number" && typeof t.p1 === "number" && x > t.p0 && x < t.p1 - 0.25) seekTo(t.p1);
     else if (x > t.e + 0.25) { try { vid.pause(); } catch (e) {} seekTo(t.e); }
   });
-  vid.addEventListener("loadedmetadata", function () { setTimeout(trimPaint, 60); });
+  vid.addEventListener("loadedmetadata", function () { setTimeout(trimRedraw, 60); });
   function trimFmt(sec) { return fmtLong(sec); }
   function trimOpen() {
     var m = cur(), dur = trimDur();
@@ -5410,9 +5428,9 @@ html.is-app .ios-top-band { display: block; }
     trimEdit = t0 ? { s: t0.s, e: t0.e, p0: typeof t0.p0 === "number" ? t0.p0 : null, p1: typeof t0.p1 === "number" ? t0.p1 : null } : { s: 0, e: dur, p0: null, p1: null };
     try { vid.pause(); } catch (e) {}
     if (!trimUI) trimBuild();
-    trimUI.hidden = false; $("clockbar").classList.add("trimming"); trimRender();
+    trimUI.hidden = false; $("clockbar").classList.add("trimming"); trimRedraw(); trimRender();
   }
-  function trimClose() { trimEdit = null; if (trimUI) trimUI.hidden = true; $("clockbar").classList.remove("trimming"); trimPaint(); }
+  function trimClose() { trimEdit = null; if (trimUI) trimUI.hidden = true; $("clockbar").classList.remove("trimming"); trimRedraw(); }
   function trimBuild() {
     trimUI = el("div", "trim-ui"); trimUI.hidden = true;
     var top = el("div", "tr-top");
@@ -5608,7 +5626,7 @@ html.is-app .ios-top-band { display: block; }
     var st = !!(ct && atIsStar(m, ct)); atStarOne.innerHTML = atIc(st ? "star" : "staro", 15, st ? "#FFD23F" : null); atStarOne.hidden = !ct;
     /* repères sur le curseur de lecture */
     var mk = $("at-seek-mk"); mk.textContent = "";
-    if (isVideo(m) && videoReady && isFinite(vid.duration) && vid.duration > 0) m.tags.forEach(function (t) { if (t.v == null || !atShown(m, t)) return; var s = el("i"); s.style.left = "calc(8px + (100% - 16px) * " + Math.min(1, t.v / vid.duration) + ")"; s.style.background = tagColor(t); mk.appendChild(s); });
+    if (isVideo(m) && videoReady && isFinite(vid.duration) && vid.duration > 0) m.tags.forEach(function (t) { if (t.v == null || !atShown(m, t) || !tvIn(m, t.v)) return; var s = el("i"); s.style.left = "calc(8px + (100% - 16px) * " + Math.min(1, tvMap(m, t.v) / tvLen(m)) + ")"; s.style.background = tagColor(t); mk.appendChild(s); });
     atSeekPos();
     /* en-têtes */
     $("at-pn").textContent = padButtons().length + " codes";
@@ -5648,7 +5666,7 @@ html.is-app .ios-top-band { display: block; }
     /* premier passage : zoom de travail (environ 6 px par seconde), comme une table de montage */
     if (!at.zoomSet && isVideo(m) && videoReady && isFinite(vid.duration) && vid.duration > 60 && sc.clientWidth > 0) {
       at.zoomSet = true; atSave();
-      if (prefs.tlZoom === 1) { prefs.tlZoom = Math.max(1, Math.min(TL_MAX, Math.round(6 * vid.duration / sc.clientWidth))); savePrefs(); renderTimeline(m); tlReveal(tlAxis(m).now / tlDur, true); }
+      if (prefs.tlZoom === 1) { prefs.tlZoom = Math.max(1, Math.min(TL_MAX, Math.round(6 * vid.duration / sc.clientWidth))); savePrefs(); renderTimeline(m); tlReveal(tvMap(m, tlAxis(m).now) / tlDur, true); }
     }
   };
   /* Page Codage : la liste et la timeline sont cachées, on ne les redessine qu'en ouvrant Analyse (tag instantané) */
