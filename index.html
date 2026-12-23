@@ -1564,6 +1564,27 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 #view-match.at .bottom > .at-codes, #view-match.at .bottom > section, #view-match.at .bottom > .at-pat { overflow-x: hidden !important; overscroll-behavior: contain; touch-action: pan-y; }
 #view-match.at .bottom { overflow-x: hidden; overscroll-behavior: contain; }
 .at-codes .pc, .at-codes .pr, .at-codes .pg { max-width: 100%; box-sizing: border-box; }
+/* Patterns */
+#view-match.at .bottom > .at-pat { overflow-y: auto; padding-bottom: 10px; }
+.at-codes .pc .pq { flex: none; width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid #6E6E6E; display: grid; place-items: center; font: 700 11px "JetBrains Mono", ui-monospace, monospace; color: #111; position: relative; margin-left: 4px; }
+.at-codes .pc .pq.on { border-color: transparent; }
+.at-codes .pc .pq::after { content: ""; position: absolute; inset: -5px -4px; }
+.at-pat .pt-g { height: 28px; display: flex; align-items: center; margin: 6px 6px 2px; padding: 0 10px; border-radius: 5px; background: #3E3E3E; box-shadow: inset 3px 0 0 var(--bc, #888); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #F2F2F2; }
+.at-pat .pt-r { width: 100%; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 16px; border: 0; border-bottom: 1px solid #333; background: transparent; color: #F2F2F2; font-size: 12px; text-align: left; border-radius: 0; }
+.at-pat .pt-r .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.at-pat .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.at-pat .ct { color: #9A9A9A; font-size: 11px; flex: none; }
+.at-pat .pt-r .ch { color: #8F8F8F; font-size: 16px; flex: none; }
+.at-pat .pt-h { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px 0 4px; font-weight: 700; font-size: 13px; color: #F2F2F2; }
+.at-pat .pt-bk { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; display: grid; place-items: center; color: #F2F2F2; padding: 0; }
+.at-pat .pt-p { display: flex; align-items: center; gap: 8px; height: 30px; margin: 6px 6px 2px; padding: 0 10px 0 8px; border-radius: 5px; background: #3E3E3E; font-size: 12px; font-weight: 700; color: #F2F2F2; }
+.at-pat .pq { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; font: 700 11px "JetBrains Mono", ui-monospace, monospace; color: #111; flex: none; }
+.at-pat .pt-c { width: 100%; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 16px; border: 0; background: #2C2C2C; color: #E0E0E0; border-radius: 0; text-align: left; }
+.at-pat .pt-c .n { color: #8F8F8F; font: 500 10.5px "JetBrains Mono", monospace; width: 16px; }
+.at-pat .pt-c .tm { font: 500 11.5px "JetBrains Mono", monospace; }
+.at-pat .pt-c.on { background: #1E4E79; color: #fff; }
+.at-pat .pt-c.none { color: #8F8F8F; font-size: 11px; height: auto; padding: 6px 16px; }
+.at-pat .pt-add { display: block; width: calc(100% - 12px); margin: 8px 6px 0; height: 32px; border: 1.5px solid #5A5A5A; border-radius: 6px; background: transparent; color: #F2F2F2; font-size: 12px; font-weight: 600; }
 /* iPadOS 26 : en mode app, l'iPad floute le haut de la page sous l'heure. Il remplit cette zone d'une couleur unie
    quand une bande fixe pleine largeur est collée en haut. Cette bande ne peint rien (background-clip: text) : la page ne change pas. */
 .ios-top-band { display: none; }
@@ -5174,6 +5195,7 @@ html.is-app .ios-top-band { display: block; }
      timeline, barre d'icônes. Tout est branché sur les fonctions du logiciel.
      ===================================================================== */
   var AT_I = {"cam": "<rect x=\"3\" y=\"7\" width=\"12\" height=\"10\" rx=\"1.5\"/><path d=\"m15 10.5 6-3v9l-6-3z\"/>", "chart": "<path d=\"M4 19V5M4 19h16M7 15l4-5 3 3 5-7\"/>", "check": "<path d=\"m5 12.5 4.5 4.5L19 7.5\"/>", "chevd": "<path d=\"m6 9 6 6 6-6\"/>", "chevr": "<path d=\"m9 6 6 6-6 6\"/>", "clipboard": "<rect x=\"6\" y=\"5\" width=\"12\" height=\"15\" rx=\"1\"/><path d=\"M9 5V3.5h6V5M9 10h6M9 14h6\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7.5V12l3 2\"/>", "cloud": "<path d=\"M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 9.2 4.4 4.4 0 0 1 16.8 18z\"/>", "export": "<path d=\"M12 14V4M8 8l4-4 4 4M5 17v3h14v-3\"/>", "film": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1\"/><path d=\"M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21\"/>", "full": "<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>", "funnel": "<path d=\"M4 5h16l-6 7.5V19l-4-2v-4.5z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8\"/>", "home": "<path d=\"M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10\"/>", "import": "<path d=\"M12 4v10M8 10l4 4 4-4M5 17v3h14v-3\"/>", "layers": "<path d=\"M12 4 3 9l9 5 9-5zM3 13.5l9 5 9-5\"/>", "mnext": "<path d=\"M18 5v14\"/><path d=\"M6 5v14l10-7z\" fill=\"currentColor\" stroke=\"none\"/>", "mprev": "<path d=\"M6 5v14\"/><path d=\"M18 5v14L8 12z\" fill=\"currentColor\" stroke=\"none\"/>", "pencil": "<path d=\"m5 19 1.2-4.5L16.5 4.2l3.3 3.3L9.5 17.8zM14.5 6.2l3.3 3.3\"/>", "photo": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"3.4\"/><path d=\"M8.5 7 10 4.5h4L15.5 7\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\" stroke=\"none\"/>", "save": "<path d=\"M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6\"/>", "selbox": "<path d=\"M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4\"/><rect x=\"8.5\" y=\"8.5\" width=\"7\" height=\"7\"/>", "share": "<circle cx=\"6\" cy=\"12\" r=\"2.2\"/><circle cx=\"18\" cy=\"6\" r=\"2.2\"/><circle cx=\"18\" cy=\"18\" r=\"2.2\"/><path d=\"m8 11 8-4M8 13l8 4\"/>", "sliders": "<path d=\"M4 7h9M19 7h1M4 17h3M13 17h7\"/><circle cx=\"16\" cy=\"7\" r=\"2.2\"/><circle cx=\"10\" cy=\"17\" r=\"2.2\"/>", "sort": "<path d=\"M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3\"/>", "split": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"1\"/><path d=\"M12 5v14\"/>", "star": "<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z\" fill=\"currentColor\" stroke=\"none\"/>", "staro": "<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z\"/>", "tag": "<path d=\"M4 4h8l8 8-8 8-8-8z\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.3\"/>", "trophy": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4\"/>", "undo": "<path d=\"M8 6 4 10l4 4M4 10h10a5 5 0 0 1 0 10h-3\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"3.6\"/><path d=\"M5 20c0-4 3.2-6 7-6s7 2 7 6\"/>", "zin": "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m15.5 15.5 4.5 4.5M8.5 11h5M11 8.5v5\"/>", "zout": "<circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"m15.5 15.5 4.5 4.5M8.5 11h5\"/>"};
+  if (!AT_I.arrowl) AT_I.arrowl = '<path d="M19 12H5M11 6l-6 6 6 6"/>';
   function atIc(n, s, col, sw) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (col ? ' style="color:' + col + '"' : '') + '>' + AT_I[n] + '</svg>'; }
   function atBtn(cls, html, title, fn) { var b = el("button", cls); b.type = "button"; b.innerHTML = html; if (title) { b.title = title; b.setAttribute("aria-label", title); } if (fn) b.addEventListener("click", fn); return b; }
   function atSpan(cls, html) { var s = el("span", cls); if (html) s.innerHTML = html; return s; }
@@ -5254,7 +5276,7 @@ html.is-app .ios-top-band { display: block; }
     b.style.setProperty("--vidh", Math.floor(vh + 28) + "px");
   }
   function atApplyLay() { $("board").dataset.lay = String(at.lay); if (at.lay !== "code" && atLogDirty) { var lm = cur(); atLogDirty = false; if (lm) atRL(lm); } for (var i = 0; i < atLayBtns.length; i++) atLayBtns[i].classList.toggle("on", atLayBtns[i].dataset.lay === at.lay); for (var j = 0; j < atDockMode.length; j++) atDockMode[j].classList.toggle("on", atDockMode[j].dataset.lay === at.lay); if (at.lay === "ana" && currentTagId) { var rr = $("tl-rows").querySelector(".sel"); if (rr) setTimeout(function () { rr.scrollIntoView({ block: "nearest" }); }, 60); } var m = cur(); if (m) renderTimeline(m); atFit(); }
-  function atSetTab(t) { at.tab = t; $("bottom").dataset.tab = t; var bs = atTabs.children; for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].dataset.t === t); var m = cur(); if (m && t === "sum") renderSummary(m); }
+  function atSetTab(t) { at.tab = t; $("bottom").dataset.tab = t; var bs = atTabs.children; for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].dataset.t === t); var m = cur(); if (m && t === "sum") renderSummary(m); if (m && t === "pat") atRenderPat(m); }
 
   /* ---- Bandeau des menus ---- */
   var atMenu = el("div", "at-menu");
@@ -5513,12 +5535,64 @@ html.is-app .ios-top-band { display: block; }
       if (at.shut[g]) delete at.shut[g]; else at.shut[g] = 1; atSave(); atRenderCodes(m); return;
     }
     if (clip && e.target.closest(".st")) { var tg = findTag(m, clip.dataset.c); if (tg) atStarTag(m, tg); return; }
+    if (clip && e.target.closest(".pq")) { var tq = findTag(m, clip.dataset.c), qn = e.target.closest(".pq"); if (tq) atPatPick(m, tq, qn.dataset.row, qn); return; }
     if (clip) { var t = findTag(m, clip.dataset.c); if (!t) return; tlEdit = null; currentTagId = t.id; renderCurrent(m); renderLog(m); if (isVideo(m) && videoReady && t.v != null) playClips([clipOf(m, t)]); return; }
     if (!row) return; var k = row.dataset.k;
     if (e.target.closest(".ck")) { if (at.hidden[k]) delete at.hidden[k]; else at.hidden[k] = 1; atSave(); renderLog(m); return; }
     at.open = at.open === k ? null : k; atRenderCodes(m);
   });
   function atShown(m, t) { return !at.star || atIsStar(m, t); }
+  /* ---- Patterns : chaque phase (code) a ses patterns 1, 2, 3…; chaque clip peut être mis dans un pattern. Gardé dans le projet. ---- */
+  var AT_PCOL = ["#FFCC00", "#468CF0", "#F05A5A", "#50C882", "#B07CF0", "#F0A040"];
+  function atPatColor(n) { return AT_PCOL[(n - 1) % AT_PCOL.length]; }
+  function atPatOf(m, t) { var a = atProject(); return a && a.pats ? a.pats[atStarKey(m, t)] || 0 : 0; }
+  function atPatCount(rowKey) { var a = atProject(); return a && a.patN ? a.patN[rowKey] || 0 : 0; }
+  function atPatSet(m, t, n) { var a = atProject(); if (!a) return; a.pats = a.pats || {}; var k = atStarKey(m, t); if (n) a.pats[k] = n; else delete a.pats[k]; touch(a); renderLog(m); }
+  function atPatAdd(rowKey) { var a = atProject(); if (!a) { showToast("Ajoute ce match à un projet pour créer des patterns.", false); return 0; } a.patN = a.patN || {}; a.patN[rowKey] = (a.patN[rowKey] || 0) + 1; touch(a); return a.patN[rowKey]; }
+  function atPatPick(m, t, rowKey, anchor) {
+    if (!atProject()) { showToast("Ajoute ce match à un projet pour créer des patterns.", false); return; }
+    var n = atPatCount(rowKey), cur0 = atPatOf(m, t), items = [];
+    for (var i = 1; i <= n; i++) (function (k) { items.push([(cur0 === k ? "✓ " : "") + "Pattern " + k, function () { atPatSet(m, t, k); }]); })(i);
+    items.push([(cur0 ? "" : "✓ ") + "Aucun", function () { atPatSet(m, t, 0); }]);
+    items.push(["+ Ajouter un pattern", function () { var k = atPatAdd(rowKey); if (k) atPatSet(m, t, k); }]);
+    atPop(anchor, items);
+  }
+  function atRenderPat(m) {
+    if (!m) return; atPat.textContent = "";
+    var by = atBlocks(m), all = [];
+    AT_BLOCKS.forEach(function (B) { (by[B[0]] || []).forEach(function (r) { all.push([B, r]); }); });
+    var open = at.patOpen && all.filter(function (x) { return x[1].key === at.patOpen; })[0];
+    if (!open) {
+      at.patOpen = null;
+      AT_BLOCKS.forEach(function (B) {
+        var rows = by[B[0]]; if (!rows.length) return;
+        var h = el("div", "pt-g"); h.style.setProperty("--bc", B[2]); h.textContent = B[1]; atPat.appendChild(h);
+        rows.forEach(function (r) {
+          var n = atPatCount(r.key), b = el("button", "pt-r"); b.type = "button"; b.dataset.pk = r.key;
+          var dot = el("i", "dot"); dot.style.background = r.color; b.appendChild(dot);
+          b.appendChild(el("span", "nm", r.label)); b.appendChild(el("span", "ct", n ? n + (n > 1 ? " patterns" : " pattern") : "Aucun"));
+          b.appendChild(el("span", "ch", "›")); atPat.appendChild(b);
+        });
+      });
+      return;
+    }
+    var r = open[1], n = atPatCount(r.key), tags = r.tags.slice().sort(function (a, b) { return (tlPos(m, a) || 0) - (tlPos(m, b) || 0); });
+    var hd = el("div", "pt-h"); var bk = atBtn("pt-bk", atIc("arrowl", 16), "Retour aux phases", function () { at.patOpen = null; atRenderPat(m); }); hd.appendChild(bk);
+    hd.appendChild(el("span", "nm", r.label)); hd.appendChild(el("span", "ct", tags.length + (tags.length > 1 ? " clips" : " clip"))); atPat.appendChild(hd);
+    for (var k = 1; k <= n; k++) {
+      var list = tags.filter(function (t) { return atPatOf(m, t) === k; });
+      var ph = el("div", "pt-p"); var sq = el("span", "pq on", String(k)); sq.style.background = atPatColor(k); ph.appendChild(sq);
+      ph.appendChild(el("span", "nm", "Pattern " + k)); ph.appendChild(el("span", "ct", list.length + (list.length > 1 ? " clips" : " clip"))); atPat.appendChild(ph);
+      if (!list.length) atPat.appendChild(el("div", "pt-c none", "Aucun clip : touche le carré d'un clip dans Codes."));
+      list.forEach(function (t, i) { var c = el("button", "pt-c" + (t.id === currentTagId ? " on" : "")); c.type = "button"; c.dataset.c = t.id; c.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tm">' + fmt(matchTime(t.p, t.t)) + '</span>'; atPat.appendChild(c); });
+    }
+    var add = atBtn("pt-add", "+ Ajouter un pattern", null, function () { if (atPatAdd(r.key)) atRenderPat(m); }); atPat.appendChild(add);
+  }
+  atPat.addEventListener("click", function (e) {
+    var m = cur(); if (!m) return;
+    var row = e.target.closest("[data-pk]"); if (row) { at.patOpen = row.dataset.pk; atRenderPat(m); atPat.scrollTop = 0; return; }
+    var clip = e.target.closest("[data-c]"); if (clip) { var t = findTag(m, clip.dataset.c); if (!t) return; tlEdit = null; currentTagId = t.id; renderCurrent(m); renderLog(m); if (isVideo(m) && videoReady && t.v != null) playClips([clipOf(m, t)]); }
+  });
   /* Colonne de droite : codes groupés en 4 blocs (Offensive, Défensive, Transitions, Coups de pied arrêtés), d'après le nom du code */
   var AT_BLOCKS = [["off", "Offensive", "#ECECEC"], ["def", "Défensive", "#4660A0"], ["tr", "Transitions", "#6E7E9A"], ["cpa", "Coups de pied arrêtés", "#A0B0CC"]];
   function atBlockOf(label) {
@@ -5563,6 +5637,7 @@ html.is-app .ios-top-band { display: block; }
             var c = el("button", "pc" + (t.id === currentTagId ? " on" : "")); c.type = "button"; c.dataset.c = t.id;
             c.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tm">' + fmt(matchTime(t.p, t.t)) + '</span>';
             c.appendChild(el("span", "x", (t.res ? t.res : "") + (t.note ? (t.res ? " · " : "") + t.note : "")));
+            var pq = atPatOf(m, t), q = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); q.dataset.row = r.key; if (pq) q.style.background = atPatColor(pq); q.title = pq ? "Pattern " + pq : "Choisir un pattern"; c.appendChild(q);
             var on = atIsStar(m, t), st = el("span", "st" + (on ? " on" : "")); st.innerHTML = atIc(on ? "star" : "staro", 15, on ? "#FFD23F" : "#8F8F8F", 1.8); st.title = on ? "Retirer des gardés" : "Garder ce clip"; c.appendChild(st);
             atCodes.appendChild(c);
           });
@@ -5612,6 +5687,7 @@ html.is-app .ios-top-band { display: block; }
   function atRefresh(m) {
     if (panelMode || !m || !m.tags) return;
     var selKey = atRenderCodes(m), ct = currentTag(), rows = tlRows(m), byId = {};
+    atRenderPat(m);
     rows.forEach(function (r) { byId[r.key] = r; });
     /* panel : compteur et bouton du clip sélectionné */
     var nodes = $("event-grid").querySelectorAll("button.pb");
