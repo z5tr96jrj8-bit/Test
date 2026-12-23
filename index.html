@@ -1029,6 +1029,7 @@ body { font-family: "Open Sans", -apple-system, "Segoe UI", Arial, sans-serif; }
 #view-match.at #tl-labels .tl-label i { order: -1; width: 24px; flex: none; margin: 0 4px -1px 0 !important; background: #2B2B2B; color: #D5D5D5; font: 700 10.5px/22px "JetBrains Mono", ui-monospace, monospace !important; text-align: right; padding: 0 5px 0 0 !important; border-bottom: 1px solid #1F1F1F; opacity: 1 !important; font-style: normal; }
 #view-match.at #tl-labels .tl-label .nm { flex: 1; min-width: 0; background: #F2F2F2; color: #111; font-size: 11.5px !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; padding: 0 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: none !important; }
 #view-match.at #tl-labels .tl-label.sel .nm { background: #1E9BF0; color: #fff; }
+#view-match.at #tl-labels .tl-label { cursor: pointer; }
 #view-match.at .tl-row { height: 22px !important; background: #4A4A4A !important; border-bottom: 1px solid #3B3B3B !important; }
 #view-match.at .tl-row:nth-child(even) { background: #444 !important; }
 #view-match.at .tl-row.sel { background: #2B5F8C !important; }
@@ -4891,7 +4892,7 @@ html.is-app .ios-top-band { display: block; }
     var it = itemById(id); if (!it) return;
     inlineRename($("event-grid").querySelector('[data-item="' + id + '"]'), it.label, function (v) { it.label = v; padSel = it.id; padChanged(true); });
   });
-  onDoubleTap($("tl-labels"), ".tl-label", function () { return true; }, function (key) {
+  onDoubleTap($("tl-labels"), ".tl-label", function () { return false; /* renommer au double toucher : retiré à sa demande */ }, function (key) {
     var m = cur(); if (!m) return;
     var anchor = $("tl-labels").querySelector('[data-row="' + key.replace(/"/g, '\\"') + '"]');
     if (key.indexOf("b:") === 0) {
@@ -5244,7 +5245,8 @@ html.is-app .ios-top-band { display: block; }
   }
   function atJump(dir) {
     var m = cur(); if (!m) return;
-    var now = tlAxis(m).now, list = m.tags.filter(function (t) { return tlPos(m, t) != null; }).sort(function (a, b) { return tlPos(m, a) - tlPos(m, b); }), pick = null;
+    var rk = atTlRowKey(m), rr = rk ? tlRows(m).filter(function (r) { return r.key === rk; })[0] : null;
+    var now = tlAxis(m).now, list = (rr ? rr.tags : m.tags).filter(function (t) { return tlPos(m, t) != null; }).sort(function (a, b) { return tlPos(m, a) - tlPos(m, b); }), pick = null;
     if (dir > 0) { for (var i = 0; i < list.length; i++) if (tlPos(m, list[i]) - pre(list[i]) > now + 0.4) { pick = list[i]; break; } }
     else { for (var j = list.length - 1; j >= 0; j--) if (tlPos(m, list[j]) - pre(list[j]) < now - 1.5) { pick = list[j]; break; } }
     if (!pick) return;
@@ -5252,6 +5254,21 @@ html.is-app .ios-top-band { display: block; }
     if (isVideo(m) && videoReady) seekTo(Math.max(0, pick.v - pre(pick)));
     renderCurrent(m); renderLog(m);
   }
+  /* Ligne choisie : touchée par son nom, sinon celle du clip sélectionné. Les flèches jaunes restent sur cette ligne. */
+  function atTlRowKey(m) {
+    var ct = currentTag(), rows = tlRows(m);
+    if (at.tlRow) {
+      var r = rows.filter(function (x) { return x.key === at.tlRow; })[0];
+      if (r && (!ct || ct.id === at.tlRowFrom || r.tags.indexOf(ct) >= 0)) return at.tlRow;
+      at.tlRow = null;
+    }
+    if (!ct) return null;
+    var c = rows.filter(function (x) { return x.tags.indexOf(ct) >= 0; })[0]; return c ? c.key : null;
+  }
+  $("tl-labels").addEventListener("click", function (e) {
+    var lab = e.target.closest(".tl-label"), m = cur(); if (!lab || !m || panelMode) return;
+    at.tlRow = lab.dataset.row; at.tlRowFrom = currentTagId; renderTimeline(m);
+  });
   function atZoom(z) { var sc = $("tl-scroll").getBoundingClientRect(); zoomAt(z, sc.left + sc.width / 2); }
   function atSetLay(n) { at.lay = n; atSave(); atApplyLay(); }
   /* Largeur du pad (et de la colonne Matchs de la page projet) : la vidéo remplit toute la hauteur, le pad prend le reste (~24 %) */
@@ -5721,10 +5738,10 @@ html.is-app .ios-top-band { display: block; }
   renderTimeline = function (m) {
     atRT(m);
     if (panelMode) return;
-    var labs = $("tl-labels").children, rows = $("tl-rows").children, trackW = $("tl-inner").getBoundingClientRect().width, ct = currentTag(), all = tlRows(m), byKey = {};
+    var labs = $("tl-labels").children, rows = $("tl-rows").children, trackW = $("tl-inner").getBoundingClientRect().width, ct = currentTag(), all = tlRows(m), byKey = {}, selRow = atTlRowKey(m);
     all.forEach(function (r) { byKey[r.key] = r; });
     for (var i = 0; i < labs.length; i++) {
-      var k = labs[i].dataset.row, r = byKey[k], hide = !!at.hidden[k], sel = !!(ct && r && r.tags.indexOf(ct) >= 0);
+      var k = labs[i].dataset.row, r = byKey[k], hide = !!at.hidden[k], sel = !!selRow && k === selRow;
       /* la règle de style des étiquettes est « !important » : il faut masquer avec la même force */
       if (hide) labs[i].style.setProperty("display", "none", "important"); else labs[i].style.removeProperty("display");
       if (rows[i]) { if (hide) rows[i].style.setProperty("display", "none", "important"); else rows[i].style.removeProperty("display"); }
