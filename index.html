@@ -1560,6 +1560,10 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 .tr-info .m { color: #CFCFCF; }
 .tr-info button { border: 0; background: #454545; color: #F2F2F2; font-size: 11.5px; height: 22px; padding: 0 10px; border-radius: 5px; }
 .tr-info .rm { background: transparent; font-size: 15px; padding: 0 6px; }
+/* Colonne Filtre solide : défile seulement de haut en bas, sans glisser de côté ni rebondir */
+#view-match.at .bottom > .at-codes, #view-match.at .bottom > section, #view-match.at .bottom > .at-pat { overflow-x: hidden !important; overscroll-behavior: contain; touch-action: pan-y; }
+#view-match.at .bottom { overflow-x: hidden; overscroll-behavior: contain; }
+.at-codes .pc, .at-codes .pr, .at-codes .pg { max-width: 100%; box-sizing: border-box; }
 /* iPadOS 26 : en mode app, l'iPad floute le haut de la page sous l'heure. Il remplit cette zone d'une couleur unie
    quand une bande fixe pleine largeur est collée en haut. Cette bande ne peint rien (background-clip: text) : la page ne change pas. */
 .ios-top-band { display: none; }
