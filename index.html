@@ -1501,6 +1501,8 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 .at-sh1 { height: 32px; }
 .at-sh1 .at-tg { width: auto; height: 22px; margin: 0; padding: 0 9px; border-radius: 6px; background: #474747; font-size: 11.5px; font-weight: 600; }
 .at-sh1 .at-tg.on { background: #F2F2F2; color: #111; }
+/* bouton Gardés retiré de la colonne (les étoiles des clips restent, pour Montage) */
+.at-sh1 .at-tg { display: none !important; }
 .at-tabs { gap: 0 !important; margin: 8px; padding: 2px !important; background: #1E1E1E; border-radius: 6px; }
 .at-tabs button { height: 24px !important; background: transparent !important; color: #CFCFCF !important; font-size: 11.5px; font-weight: 600; border-radius: 5px !important; }
 .at-tabs button.on { background: #F2F2F2 !important; color: #111 !important; }
@@ -5335,7 +5337,7 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   var atCodes = el("div", "at-codes"); atCodes.id = "at-codes";
   /* onglet Patterns : vide pour l'instant */
   var atPat = el("div", "at-pat"); atPat.id = "at-pat";
-  $("bottom").insertBefore(atCodes, $("bottom").firstChild); $("bottom").insertBefore(atPat, atCodes); $("bottom").insertBefore(atSide, atCodes);
+  $("bottom").insertBefore(atCodes, $("bottom").firstChild); $("bottom").insertBefore(atSide, atCodes); $("bottom").insertBefore(atPat, atCodes);
   atCodes.addEventListener("click", function (e) {
     var m = cur(), row = e.target.closest("[data-k]"), clip = e.target.closest("[data-c]"), gh = e.target.closest("[data-g]"); if (!m) return;
     if (gh) {
