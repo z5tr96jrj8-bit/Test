@@ -5637,7 +5637,7 @@ html.is-app .ios-top-band { display: block; }
             var c = el("button", "pc" + (t.id === currentTagId ? " on" : "")); c.type = "button"; c.dataset.c = t.id;
             c.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="tm">' + fmt(matchTime(t.p, t.t)) + '</span>';
             c.appendChild(el("span", "x", (t.res ? t.res : "") + (t.note ? (t.res ? " · " : "") + t.note : "")));
-            var pq = atPatOf(m, t), q = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); q.dataset.row = r.key; if (pq) q.style.background = atPatColor(pq); q.title = pq ? "Pattern " + pq : "Choisir un pattern"; c.appendChild(q);
+            var pq = atPatOf(m, t), q = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); q.dataset.row = r.key; q.dataset.mmenu = "1"; if (pq) q.style.background = atPatColor(pq); q.title = pq ? "Pattern " + pq : "Choisir un pattern"; c.appendChild(q);
             var on = atIsStar(m, t), st = el("span", "st" + (on ? " on" : "")); st.innerHTML = atIc(on ? "star" : "staro", 15, on ? "#FFD23F" : "#8F8F8F", 1.8); st.title = on ? "Retirer des gardés" : "Garder ce clip"; c.appendChild(st);
             atCodes.appendChild(c);
           });
