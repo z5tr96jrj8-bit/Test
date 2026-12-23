@@ -5137,6 +5137,9 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
   /* Largeur du pad (et de la colonne Matchs de la page projet) : la vidéo remplit toute la hauteur, le pad prend le reste (~24 %) */
   var atClockH = 0;
   function atPanW(W, H, ar) {
+    /* Mode app (écran d'accueil de l'iPad) : la page est plus haute que dans Safari, la vidéo s'élargit et le pad rétrécissait.
+       On garde la même largeur de pad que dans Safari sur l'iPad (26 % de la largeur). */
+    if (document.documentElement.classList.contains("is-app")) return Math.max(260, Math.round(W * 0.26));
     var maxvh = H - (atClockH || 120) - 26 - 2;
     var pw = Math.round(W - (maxvh * (ar || 16 / 9) + 2));
     return Math.max(260, Math.min(pw, Math.round(W * 0.26)));
