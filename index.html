@@ -3101,7 +3101,6 @@ html.is-app .ios-top-band { display: block; }
           seg.appendChild(rb);
         });
         extra.appendChild(seg);
-        extra.appendChild(ictl("film", "pick", "Changer de vidéo"));
       }
       renderClock();
       return;
@@ -5456,7 +5455,7 @@ html.is-app .ios-top-band { display: block; }
     '<div class="clockbar is-video mt-clock"><div class="at-seek mt-seek"><span class="tr"></span><span class="pr"></span><span class="mk"></span><span class="kn"></span></div>' +
     '<div class="clock-controls mt-btns">' + mtT("rew", "b20", "Reculer de 20 secondes") + mtT("prev", "b5", "Reculer de 5 secondes") + mtT("play", "play", "Lecture", "main") + mtT("next", "f5", "Avancer de 5 secondes") + mtT("ff", "f20", "Avancer de 20 secondes") + '</div>' +
     '<div class="clock-time"><span class="clock mt-time">0:00:00</span><span class="clock-total mt-dur">/ 0:00:00</span></div><div class="period"></div>' +
-    '<div class="clock-extra mt-btns">' + mtT("sound", "mute", "Couper le son") + '<span class="rate-seg mt-rate" role="group" aria-label="Vitesse de lecture"><button type="button" class="tbtn rate" data-rate="1" aria-pressed="true">×1</button><button type="button" class="tbtn rate" data-rate="1.5" aria-pressed="false">×1,5</button><button type="button" class="tbtn rate" data-rate="2" aria-pressed="false">×2</button></span>' + mtT("film", "pick", "Changer de vidéo") + '</div></div>' +
+    '<div class="clock-extra mt-btns">' + mtT("sound", "mute", "Couper le son") + '<span class="rate-seg mt-rate" role="group" aria-label="Vitesse de lecture"><button type="button" class="tbtn rate" data-rate="1" aria-pressed="true">×1</button><button type="button" class="tbtn rate" data-rate="1.5" aria-pressed="false">×1,5</button><button type="button" class="tbtn rate" data-rate="2" aria-pressed="false">×2</button></span>' + '</div></div>' +
     '<input class="file-input" type="file" accept="video/*" tabindex="-1" aria-hidden="true">';
   mtBody.appendChild(mtSide); mtBody.appendChild(mtMain); mtPage.appendChild(mtBody);
   atVM.appendChild(mtPage);
