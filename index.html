@@ -1691,6 +1691,13 @@ html.is-app #home-menu.hm, html.is-app #home-projects, html.is-app #home-new, ht
 .at-seek.mt-seek .mk i { position: absolute; top: 3px; width: 2px; height: 9px; margin-left: -1px; }
 .at-seek.mt-seek { height: 15px; }
 .at-seek.mt-seek .tr { top: 6px; } .at-seek.mt-seek .pr { top: 6px; } .at-seek.mt-seek .kn { top: 2px; }
+/* Analyse et Montage : l'en-tête Filtre a la même hauteur que l'en-tête du Lecteur (lignes alignées) */
+.at-sh1, #view-match.at .mt-sh { height: 26px !important; }
+/* Codage : « Modifier » visible en entier dans l'en-tête du pad (le nom du panel se raccourcit au besoin) */
+.events > .at-dh { gap: 5px; }
+.events > .at-dh .at-pick { flex: 0 1 auto; min-width: 0; margin-left: 4px; }
+.events > .at-dh .at-seg { flex: none; }
+.events > .at-dh .at-seg button { padding: 0 8px; }
 /* iPadOS 26 : en mode app, l'iPad floute le haut de la page sous l'heure. Il remplit cette zone d'une couleur unie
    quand une bande fixe pleine largeur est collée en haut. Cette bande ne peint rien (background-clip: text) : la page ne change pas. */
 .ios-top-band { display: none; }
