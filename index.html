@@ -1479,8 +1479,10 @@ html:has(#view-panel:not([hidden])), body:has(#view-panel:not([hidden])) { heigh
 #view-home { min-height: 0 !important; height: 100vh; height: 100dvh; overflow: hidden; }
 #home-menu.hm, #home-projects, #home-new { min-height: 0 !important; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
 /* Page Montage (vide pour l'instant) */
-.mt-page { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; background: #2B2B2B; color: #E6E6E6; font-family: "Open Sans", -apple-system, Arial, sans-serif; }
+.mt-page { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #2B2B2B; color: #E6E6E6; font-family: "Open Sans", -apple-system, Arial, sans-serif; }
 .mt-page[hidden] { display: none !important; }
+html.mt-on #view-match > *:not(.topbar):not(.mt-page) { display: none !important; }
+.mt-bar { display: none !important; }
 .mt-bar { height: 48px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #383838; border-bottom: 1px solid #1A1A1A; }
 .mt-back { width: 34px; height: 34px; border: 0; background: transparent; color: #F2F2F2; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .mt-title { font-weight: 700; font-size: 14px; }
@@ -1491,7 +1493,6 @@ html.is-app body { padding-top: env(safe-area-inset-top, 0px); box-sizing: borde
 html.is-app #view-match, html.is-app #view-sort, html.is-app #view-panel:not([hidden]), html.is-app #view-home,
 html.is-app #home-menu.hm, html.is-app #home-projects, html.is-app #home-new, html.is-app #view-project {
   height: calc(100vh - env(safe-area-inset-top, 0px)) !important; height: calc(100dvh - env(safe-area-inset-top, 0px)) !important; }
-html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 /* Page Analyse : colonne de droite refaite (Filtre + Gardés, onglets texte, codes en 4 blocs) */
 .at-sh2 { display: none !important; }
 .at-pat { display: none; }
@@ -1653,6 +1654,42 @@ html.is-app .mt-page { top: env(safe-area-inset-top, 0px); }
 .mt-cancel { height: 32px; border: 0; border-radius: 6px; background: #454545; color: #F2F2F2; font-size: 13px; font-weight: 600; padding: 0 12px; }
 #rec-overlay { z-index: 1000 !important; }
 #pop { z-index: 1001 !important; }
+/* Page Montage : mêmes composants que la page Analyse (bande, lecteur, barre de lecture, colonne) */
+#view-match.at .mt-page { background: #252525 !important; font: 12px/1.25 "Open Sans", -apple-system, Arial, sans-serif; }
+#view-match.at .mt-body { flex: 1; min-height: 0; display: flex; gap: 4px; padding: 4px; background: #252525 !important; }
+#view-match.at .mt-side { width: 250px; flex: none; display: flex; flex-direction: column; min-height: 0; background: #333 !important; border: 1px solid #141414; border-radius: var(--rl-r); overflow: hidden; }
+#view-match.at .mt-sh { flex: none; gap: 7px; }
+#view-match.at .mt-sh .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+#view-match.at .mt-sh .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-match.at .mt-sh .ct { font-weight: 400; color: #A9A9A9; font-size: 11.5px; flex: none; }
+#view-match.at .mt-hb { width: 24px; height: 24px; margin-left: -5px; border: 0; background: transparent; color: #F0F0F0; display: grid; place-items: center; padding: 0; border-radius: 3px; flex: none; }
+#view-match.at .mt-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; background: #333; padding-bottom: 6px; }
+#view-match.at .mt-pr .ch { color: #8F8F8F; font-size: 15px; flex: none; margin-left: 2px; }
+#view-match.at .mt-pr { cursor: pointer; }
+#view-match.at .mt-mg { --bc: #8A8A8A; cursor: default; }
+#view-match.at .mt-mg .gn { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+#view-match.at .mt-mg.off .gn { color: #9A9A9A; }
+#view-match.at .mt-chips { display: flex; flex-wrap: nowrap; }
+#view-match.at .mt-chips button { flex: 1; }
+#view-match.at .mt-chips .mt-pqf { flex: none; width: 30px; display: grid; place-items: center; }
+#view-match.at .mt-chips .mt-pqf .pq { width: 16px; height: 16px; border-radius: 4px; display: grid; place-items: center; font: 700 10.5px "JetBrains Mono", ui-monospace, monospace; color: #111; font-style: normal; }
+#view-match.at .mt-chips .mt-pqf.on { background: #F2F2F2 !important; }
+#view-match.at .mt-c { height: 28px !important; padding: 0 8px 0 20px !important; }
+#view-match.at .mt-c.off { opacity: .55; }
+#view-match.at .mt-c .ck { width: 14px; height: 14px; border: 1.5px solid #E9E9E9; border-radius: 2px; flex: none; display: grid; place-items: center; color: #111; }
+#view-match.at .mt-c .ck.on { background: #F2F2F2; }
+#view-match.at .mt-c .x { flex: 1; }
+#view-match.at .mt-note { font-size: 11px; color: #9A9A9A; padding: 4px 12px 4px 20px; }
+#view-match.at .mt-foot { background: #2B2B2B; border-top: 1px solid #141414; padding: 6px 8px; }
+#view-match.at .mt-x, #view-match.at .mt-cancel { height: 26px; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 0 12px; }
+#view-match.at .mt-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible; }
+#view-match.at .mt-vbox { flex: 1; min-height: 0; }
+#view-match.at .mt-vbox .mt-screen { flex: 1; min-height: 0; position: relative; background: #0A0A0A; }
+#view-match.at .mt-clock { flex: none; margin-top: 0 !important; }
+#view-match.at .mt-clock .clock-extra { margin-left: auto !important; }
+.at-seek.mt-seek .mk i { position: absolute; top: 3px; width: 2px; height: 9px; margin-left: -1px; }
+.at-seek.mt-seek { height: 15px; }
+.at-seek.mt-seek .tr { top: 6px; } .at-seek.mt-seek .pr { top: 6px; } .at-seek.mt-seek .kn { top: 2px; }
 /* iPadOS 26 : en mode app, l'iPad floute le haut de la page sous l'heure. Il remplit cette zone d'une couleur unie
    quand une bande fixe pleine largeur est collée en haut. Cette bande ne peint rien (background-clip: text) : la page ne change pas. */
 .ios-top-band { display: none; }
@@ -5338,7 +5375,7 @@ html.is-app .ios-top-band { display: block; }
     at.tlRow = lab.dataset.row; at.tlRowFrom = currentTagId; renderTimeline(m);
   });
   function atZoom(z) { var sc = $("tl-scroll").getBoundingClientRect(); zoomAt(z, sc.left + sc.width / 2); }
-  function atSetLay(n) { at.lay = n; atSave(); atApplyLay(); }
+  function atSetLay(n) { if (mtPage && !mtPage.hidden && !mtClose()) return; at.lay = n; atSave(); atApplyLay(); }
   /* Largeur du pad (et de la colonne Matchs de la page projet) : la vidéo remplit toute la hauteur, le pad prend le reste (~24 %) */
   var atClockH = 0;
   function atPanW(W, H, ar) {
@@ -5407,19 +5444,21 @@ html.is-app .ios-top-band { display: block; }
   var mtTabs = el("div", "mt-tabs");
   [["code", "Codage"], ["ana", "Analyse"], ["mt", "Montage"]].forEach(function (l) { var b = atBtn(l[0] === "mt" ? "on" : "", l[1], "Page " + l[1], function () { if (l[0] === "mt") return; if (mtClose()) atSetLay(l[0]); }); mtTabs.appendChild(b); });
   mtBar.appendChild(mtBack); mtBar.appendChild(mtTitle); mtBar.appendChild(mtTabs); mtPage.appendChild(mtBar);
-  var mtBody = el("div", "mt-body"), mtSide = el("div", "mt-side"), mtList = el("div", "mt-list"), mtFoot = el("div", "mt-foot");
-  mtSide.appendChild(mtList); mtSide.appendChild(mtFoot);
+  var mtBody = el("div", "mt-body"), mtSide = el("div", "mt-side"), mtList = el("div", "mt-list at-codes"), mtFoot = el("div", "mt-foot");
+  var mtSh = el("div", "at-sh at-sh1 mt-sh"); mtSide.appendChild(mtSh); mtSide.appendChild(mtList); mtSide.appendChild(mtFoot);
   var mtSvg = function (k) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">' + ICONS[k] + '</svg>'; };
   var mtMain = el("div", "mt-main");
-  mtMain.innerHTML = '<div class="mt-mh">Lecteur</div><div class="mt-screen"><video id="mt-video" playsinline preload="metadata"></video><div class="mt-cap" hidden></div><div class="mt-empty"><p></p><button class="btn primary" type="button" hidden>Choisir la vidéo</button></div></div>' +
-    '<div class="mt-ctl"><div class="mt-seek"><span class="tr"></span><span class="pr"></span><span class="mk"></span><span class="kn"></span></div><div class="mt-btns">' +
-    '<button type="button" class="mt-ib" data-mc="prev" aria-label="Clip précédent">' + mtSvg("start") + '</button><button type="button" class="mt-ib" data-mc="b5" aria-label="Reculer de 5 secondes">' + mtSvg("prev") + '</button>' +
-    '<button type="button" class="mt-ib" data-mc="play" aria-label="Lecture">' + mtSvg("play") + '</button><button type="button" class="mt-ib" data-mc="f5" aria-label="Avancer de 5 secondes">' + mtSvg("next") + '</button>' +
-    '<button type="button" class="mt-ib" data-mc="next" aria-label="Clip suivant">' + mtSvg("end") + '</button><span class="mt-time">0:00:00</span><span class="mt-dur">/ 0:00:00</span><span class="mt-sp"></span>' +
-    '<button type="button" class="mt-ib" data-mc="mute" aria-label="Couper le son">' + mtSvg("sound") + '</button><span class="mt-rate"><button type="button" data-rate="1" class="on">×1</button><button type="button" data-rate="1.5">×1,5</button><button type="button" data-rate="2">×2</button></span></div></div>' +
+  var mtT = function (icon, k, label, cls) { return '<button type="button" class="tbtn ' + (cls || "") + '" data-mc="' + k + '" aria-label="' + label + '" title="' + label + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' + ICONS[icon] + '</svg></button>'; };
+  var mtIb = function (icon, k, label) { return '<button type="button" class="ib" data-mc="' + k + '" aria-label="' + label + '" title="' + label + '">' + atIc(icon, 15) + '</button>'; };
+  mtMain.innerHTML = '<div class="videobox mt-vbox"><div class="at-dh">Lecteur<small class="mt-vn"></small><span class="sp"></span>' + mtIb("photo", "cap", "Capture d'image") + mtIb("film", "pick", "Changer la vidéo") + mtIb("full", "full", "Plein écran") + '</div>' +
+    '<div class="mt-screen"><video id="mt-video" playsinline preload="metadata"></video><div class="mt-cap" hidden></div><div class="mt-empty"><p></p><button class="btn primary" type="button" hidden>Choisir la vidéo</button></div></div></div>' +
+    '<div class="clockbar is-video mt-clock"><div class="at-seek mt-seek"><span class="tr"></span><span class="pr"></span><span class="mk"></span><span class="kn"></span></div>' +
+    '<div class="clock-controls mt-btns">' + mtT("rew", "b20", "Reculer de 20 secondes") + mtT("prev", "b5", "Reculer de 5 secondes") + mtT("play", "play", "Lecture", "main") + mtT("next", "f5", "Avancer de 5 secondes") + mtT("ff", "f20", "Avancer de 20 secondes") + '</div>' +
+    '<div class="clock-time"><span class="clock mt-time">0:00:00</span><span class="clock-total mt-dur">/ 0:00:00</span></div><div class="period"></div>' +
+    '<div class="clock-extra mt-btns">' + mtT("sound", "mute", "Couper le son") + '<span class="rate-seg mt-rate" role="group" aria-label="Vitesse de lecture"><button type="button" class="tbtn rate" data-rate="1" aria-pressed="true">×1</button><button type="button" class="tbtn rate" data-rate="1.5" aria-pressed="false">×1,5</button><button type="button" class="tbtn rate" data-rate="2" aria-pressed="false">×2</button></span>' + mtT("film", "pick", "Changer de vidéo") + '</div></div>' +
     '<input class="file-input" type="file" accept="video/*" tabindex="-1" aria-hidden="true">';
   mtBody.appendChild(mtSide); mtBody.appendChild(mtMain); mtPage.appendChild(mtBody);
-  document.body.appendChild(mtPage);
+  atVM.appendChild(mtPage);
   var mtVid = mtMain.querySelector("video"), mtFile = mtMain.querySelector(".file-input");
   function mtProj() { return (typeof pjDoc === "function" && pjId && pjDoc()) ? pjDoc() : atProject(); }
   function mtHas(m) { return !!(vsMeta[m.id] || svUrls[m.id] || (m.id === currentMatchId && videoReady)); }
@@ -5437,7 +5476,7 @@ html.is-app .ios-top-band { display: block; }
   function mtMatchName(m) { return m.home + " – " + m.away; }
   function mtEmpty(text, btn) { var e = mtMain.querySelector(".mt-empty"); e.hidden = !text; e.querySelector("p").textContent = text || ""; e.querySelector("button").hidden = !btn; }
   function mtRender() {
-    var a = mtProj(); mtList.textContent = ""; mtFoot.textContent = "";
+    var a = mtProj(); mtList.textContent = ""; mtFoot.textContent = ""; mtSh.innerHTML = atIc("layers", 14) + "Montage" + '<span class="sp"></span>';
     mtTitle.textContent = a ? a.name : "Montage";
     if (!a) { mtList.appendChild(el("div", "mt-none", "Ajoute ce match à un projet pour voir ses clips ici.")); return; }
     var groups = svGroups(a);
@@ -5448,11 +5487,11 @@ html.is-app .ios-top-band { display: block; }
       AT_BLOCKS.forEach(function (B) {
         var rows = by[B[0]].map(function (g, i) { return [atIsGoalCode(g.label) ? 1 : 0, i, g]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
         if (!rows.length) return;
-        var h = el("div", "mt-g"); h.style.setProperty("--bc", B[2]); h.textContent = B[1]; mtList.appendChild(h);
+        var h = el("div", "pg mt-pg"); h.style.setProperty("--bc", B[2]); h.appendChild(el("span", "gn", B[1])); h.appendChild(el("span", "gc", rows.length + (rows.length > 1 ? " codes" : " code"))); mtList.appendChild(h);
         rows.forEach(function (g) {
-          var b = el("button", "mt-r" + (g.clips.length ? "" : " zero")); b.type = "button"; b.dataset.code = g.label;
+          var b = el("div", "pr mt-pr" + (g.clips.length ? "" : " zero")); b.dataset.code = g.label; b.setAttribute("role", "button");
           var dot = el("i", "dot"); dot.style.background = g.color; b.appendChild(dot);
-          b.appendChild(el("span", "nm", atCase(g.label))); b.appendChild(el("span", "ct", g.clips.length + (g.clips.length > 1 ? " clips" : " clip"))); b.appendChild(el("span", "ch", "›"));
+          b.appendChild(el("span", "nm", atCase(g.label))); b.appendChild(el("span", "ct", String(g.clips.length))); b.appendChild(el("span", "ch", "›"));
           mtList.appendChild(b);
         });
       });
@@ -5460,23 +5499,23 @@ html.is-app .ios-top-band { display: block; }
       mtCaption(); return;
     }
     var g = mtGroup(a), vis = mtVisible(a), rk = mtRowKey(g.label), np = rk ? atPatCount(rk) : 0;
-    var hd = el("div", "mt-h"); var bk = atBtn("mt-hb", "", "Retour aux codes", null); bk.dataset.act = "back"; bk.innerHTML = mtBack.innerHTML; hd.appendChild(bk);
-    var dot = el("i", "dot"); dot.style.background = g.color; hd.appendChild(dot);
-    hd.appendChild(el("span", "nm", atCase(g.label))); hd.appendChild(el("span", "ct", g.clips.length + (g.clips.length > 1 ? " clips" : " clip"))); mtList.appendChild(hd);
-    var ch = el("div", "mt-chips");
-    [["all", "Tous"], ["star", "★ Gardés"]].forEach(function (f) { var b = el("button", "mt-chip" + (mt.filter === f[0] ? " on" : ""), f[1]); b.type = "button"; b.dataset.f = f[0]; ch.appendChild(b); });
-    for (var k = 1; k <= np; k++) { var q = el("button", "mt-pq" + (mt.filter === k ? " on" : ""), String(k)); q.type = "button"; q.dataset.f = String(k); q.style.background = atPatColor(k); q.title = "Pattern " + k; ch.appendChild(q); }
+    mtSh.textContent = ""; var bk = atBtn("mt-hb", "", "Retour aux codes", null); bk.dataset.act = "back"; bk.innerHTML = atIc("arrowl", 15); mtSh.appendChild(bk);
+    var dot = el("i", "dot"); dot.style.background = g.color; mtSh.appendChild(dot);
+    mtSh.appendChild(el("span", "nm", atCase(g.label))); mtSh.appendChild(el("span", "ct", g.clips.length + (g.clips.length > 1 ? " clips" : " clip")));
+    var ch = el("div", "at-tabs mt-chips");
+    [["all", "Tous"], ["star", "★ Gardés"]].forEach(function (f) { var b = el("button", mt.filter === f[0] ? "on" : "", f[1]); b.type = "button"; b.dataset.f = f[0]; ch.appendChild(b); });
+    for (var k = 1; k <= np; k++) { var q = el("button", "mt-pqf" + (mt.filter === k ? " on" : "")); q.type = "button"; q.dataset.f = String(k); q.title = "Pattern " + k; var sq0 = el("i", "pq on", String(k)); sq0.style.background = atPatColor(k); q.appendChild(sq0); ch.appendChild(q); }
     mtList.appendChild(ch);
     var n = 0;
     pjMatches(a).forEach(function (m) {
       var cl = vis.filter(function (c) { return c.m.id === m.id; }); if (!cl.length) return;
-      var has = isVideo(m) && mtHas(m), mh = el("div", "mt-mg" + (has ? "" : " off"));
-      mh.appendChild(el("span", "nm", mtMatchName(m))); mh.appendChild(el("span", "ct", cl.length + (cl.length > 1 ? " clips" : " clip"))); mtList.appendChild(mh);
+      var has = isVideo(m) && mtHas(m), mh = el("div", "pg mt-mg" + (has ? "" : " off"));
+      mh.appendChild(el("span", "gn", mtMatchName(m))); mh.appendChild(el("span", "gc", cl.length + (cl.length > 1 ? " clips" : " clip"))); mtList.appendChild(mh);
       if (!isVideo(m)) mtList.appendChild(el("div", "mt-note", "Match tagué sans vidéo."));
       else if (!has) mtList.appendChild(el("div", "mt-note", "Vidéo pas sur cet appareil : touche un clip pour la choisir."));
       cl.forEach(function (c) {
         n++;
-        var b = el("button", "mt-c" + (mt.cur && mt.cur.key === c.key ? " on" : "") + (has ? "" : " off")); b.type = "button"; b.dataset.key = c.key;
+        var b = el("button", "pc mt-c" + (mt.cur && mt.cur.key === c.key ? " on" : "") + (has ? "" : " off")); b.type = "button"; b.dataset.key = c.key;
         if (mt.pick) { var on = !!mt.chosen[c.key], ck = el("span", "ck" + (on ? " on" : "")); if (on) ck.innerHTML = atIc("check", 11, null, 3); b.appendChild(ck); }
         b.appendChild(el("span", "n", String(n))); b.appendChild(el("span", "tm", fmt(matchTime(c.t.p, c.t.t)))); b.appendChild(el("span", "x", c.t.res || ""));
         var pq = a.pats ? a.pats[c.key] || 0 : 0, sq = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); if (pq) sq.style.background = atPatColor(pq); b.appendChild(sq);
@@ -5518,7 +5557,7 @@ html.is-app .ios-top-band { display: block; }
     mtMain.querySelector(".mt-seek .pr").style.width = "calc((100% - 16px) * " + f + ")";
     mtMain.querySelector(".mt-seek .kn").style.left = "calc(8px + (100% - 16px) * " + f + " - 5px)";
     mtMain.querySelector(".mt-time").textContent = fmtLong(t); mtMain.querySelector(".mt-dur").textContent = "/ " + (isFinite(d) ? fmtLong(d) : "0:00:00");
-    var pb = mtMain.querySelector('[data-mc="play"]'); pb.innerHTML = mtSvg(mtVid.paused ? "play" : "pause"); pb.setAttribute("aria-label", mtVid.paused ? "Lecture" : "Pause");
+    var pb = mtMain.querySelector('[data-mc="play"]'); pb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' + ICONS[mtVid.paused ? "play" : "pause"] + '</svg>'; pb.setAttribute("aria-label", mtVid.paused ? "Lecture" : "Pause");
   }
   function mtOpen(m, at) {
     if (!isVideo(m)) { mtVid.pause(); mtEmpty("Ce match a été tagué sans vidéo.", false); return; }
@@ -5560,12 +5599,17 @@ html.is-app .ios-top-band { display: block; }
     try { vid.pause(); } catch (e) {} stopPlayback();
     mt.cur = null; mt.end = null; mt.pick = false; mt.chosen = {}; mt.pending = null;
     mtVid.pause(); mtVid.removeAttribute("src"); delete mtVid.dataset.match; try { mtVid.load(); } catch (e) {}
-    mtPage.hidden = false; mtRender(); mtList.scrollTop = 0;
+    mtPage.hidden = false; document.documentElement.classList.add("mt-on"); mtTabOn(true); try { window.scrollTo(0, 0); } catch (e) {} mtRender(); mtList.scrollTop = 0;
+  }
+  function mtTabOn(on) {
+    if (mtBtn) mtBtn.classList.toggle("on", on);
+    for (var i = 0; i < atLayBtns.length; i++) atLayBtns[i].classList.toggle("on", !on && atLayBtns[i].dataset.lay === at.lay);
   }
   function mtClose() {
     if (svRec && svVidEl) { showToast("Attends la fin de l'export du montage.", false); return false; }
-    mtVid.pause(); mt.end = null; mtPage.hidden = true; return true;
+    mtVid.pause(); mt.end = null; mtPage.hidden = true; document.documentElement.classList.remove("mt-on"); mtTabOn(false); return true;
   }
+  mtSh.addEventListener("click", function (e) { if (e.target.closest("[data-act='back']")) { mt.code = null; mt.pick = false; mt.filter = "all"; mtRender(); mtList.scrollTop = 0; } });
   mtList.addEventListener("click", function (e) {
     var a = mtProj(); if (!a) return;
     var t;
@@ -5580,14 +5624,17 @@ html.is-app .ios-top-band { display: block; }
       mtPlay(c);
     }
   });
-  mtMain.querySelector(".mt-btns").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.rate) { mtVid.playbackRate = Number(b.dataset.rate); mtMain.querySelectorAll(".mt-rate button").forEach(function (x) { x.classList.toggle("on", x === b); }); return; }
-    var k = b.dataset.mc;
+  mtMain.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-mc], button[data-rate]"); if (!b) return;
+    if (b.dataset.rate) { mtVid.playbackRate = Number(b.dataset.rate); mtMain.querySelectorAll(".mt-rate button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); return; }
+    var k = b.dataset.mc, J = { b20: -20, b5: -5, f5: 5, f20: 20 };
     if (k === "prev") mtStep(-1); else if (k === "next") mtStep(1);
-    else if (k === "b5" || k === "f5") { if (mtVid.getAttribute("src")) { mt.end = null; try { mtVid.currentTime = Math.max(0, mtVid.currentTime + (k === "b5" ? -5 : 5)); } catch (x) {} } }
+    else if (J[k]) { if (mtVid.getAttribute("src")) { mt.end = null; try { mtVid.currentTime = Math.max(0, mtVid.currentTime + J[k]); } catch (x) {} } }
+    else if (k === "pick") { var pm = mt.cur ? mt.cur.m : null; if (!pm) { showToast("Touche d'abord un clip.", false); return; } var cc = mt.cur; mt.pending = { m: pm, at: function () { try { mtVid.currentTime = Math.max(0, tlPos(cc.m, cc.t) - pre(cc.t)); } catch (x) {} } }; mtFile.value = ""; mtFile.click(); }
+    else if (k === "full") { var bx = mtMain.querySelector(".mt-vbox"); if (document.fullscreenElement) { document.exitFullscreen(); return; } if (bx.requestFullscreen) bx.requestFullscreen().catch(function () {}); else if (mtVid.webkitEnterFullscreen) mtVid.webkitEnterFullscreen(); }
+    else if (k === "cap") { if (!mtVid.getAttribute("src") || !mtVid.videoWidth) { showToast("Touche d'abord un clip.", false); return; } var cv = document.createElement("canvas"); cv.width = mtVid.videoWidth; cv.height = mtVid.videoHeight; try { cv.getContext("2d").drawImage(mtVid, 0, 0); cv.toBlob(function (bl) { if (!bl) return; var an = document.createElement("a"); an.href = URL.createObjectURL(bl); an.download = "image-" + fmt(mtVid.currentTime).replace(":", "m") + ".png"; document.body.appendChild(an); an.click(); an.remove(); setTimeout(function () { URL.revokeObjectURL(an.href); }, 4000); }, "image/png"); } catch (x) { showToast("Capture impossible.", false); } }
     else if (k === "play") { if (!mtVid.getAttribute("src")) { mtStep(0); return; } if (mtVid.paused) { var pr = mtVid.play(); if (pr && pr.catch) pr.catch(function () {}); } else mtVid.pause(); }
-    else if (k === "mute") { mtVid.muted = !mtVid.muted; b.innerHTML = mtSvg(mtVid.muted ? "mute" : "sound"); }
+    else if (k === "mute") { mtVid.muted = !mtVid.muted; b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">' + ICONS[mtVid.muted ? "mute" : "sound"] + '</svg>'; b.setAttribute("aria-label", mtVid.muted ? "Remettre le son" : "Couper le son"); }
   });
   var mtSeekEl = mtMain.querySelector(".mt-seek"), mtSeeking = false;
   function mtSeekAt(e) { var d = mtVid.duration; if (!isFinite(d) || !(d > 0)) return; var r = mtSeekEl.getBoundingClientRect(); mt.end = null; try { mtVid.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left - 8) / (r.width - 16))) * d; } catch (x) {} mtTime(); }
@@ -5609,6 +5656,7 @@ html.is-app .ios-top-band { display: block; }
   });
   var mtBtn = atBtn("", atIc("layers", 15) + "Montage", "Page Montage : tous les matchs du projet", function () { mtOpenPage(); });
   atMode.appendChild(mtBtn);
+  var mtBackBtn = $("btn-back"); if (mtBackBtn) mtBackBtn.addEventListener("click", function (e) { if (mtPage && !mtPage.hidden && !mtClose()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   atTop.appendChild(atMode);
   /* Menu ··· en haut à droite : remplace la barre blanche Fichier / Édition / … (gardée cachée) */
   function atPickItems(i, labels) { return AT_MENUS[i][1]().filter(function (it) { return labels.indexOf(it[0]) >= 0; }); }
