@@ -1679,6 +1679,8 @@ html.is-app #home-menu.hm, html.is-app #home-projects, html.is-app #home-new, ht
 #view-match.at .mt-c .ck { width: 14px; height: 14px; border: 1.5px solid #E9E9E9; border-radius: 2px; flex: none; display: grid; place-items: center; color: #111; }
 #view-match.at .mt-c .ck.on { background: #F2F2F2; }
 #view-match.at .mt-c .x { flex: 1; }
+#view-match.at .mt-c .pq { position: relative; cursor: pointer; }
+#view-match.at .mt-c .pq::after { content: ""; position: absolute; inset: -6px -5px; }
 #view-match.at .mt-note { font-size: 11px; color: #9A9A9A; padding: 4px 12px 4px 20px; }
 #view-match.at .mt-foot { background: #2B2B2B; border-top: 1px solid #141414; padding: 6px 8px; }
 #view-match.at .mt-x, #view-match.at .mt-cancel { height: 26px; border-radius: 6px; font-size: 12px; font-weight: 600; padding: 0 12px; }
@@ -5505,7 +5507,7 @@ html.is-app .ios-top-band { display: block; }
       var hint = mtFoot; hint.appendChild(el("span", "mt-fh", groups.reduce(function (n, g) { return n + g.clips.length; }, 0) + " clips · " + pjMatches(a).length + (pjMatches(a).length > 1 ? " matchs" : " match")));
       mtCaption(); return;
     }
-    var g = mtGroup(a), vis = mtVisible(a), rk = mtRowKey(g.label), np = rk ? atPatCount(rk) : 0;
+    var g = mtGroup(a), vis = mtVisible(a), np = 0; g.clips.forEach(function (c) { var n0 = atPatCount(mtClipRow(c)); if (n0 > np) np = n0; });
     mtSh.textContent = ""; var bk = atBtn("mt-hb", "", "Retour aux codes", null); bk.dataset.act = "back"; bk.innerHTML = atIc("arrowl", 15); mtSh.appendChild(bk);
     var dot = el("i", "dot"); dot.style.background = g.color; mtSh.appendChild(dot);
     mtSh.appendChild(el("span", "nm", atCase(g.label))); mtSh.appendChild(el("span", "ct", g.clips.length + (g.clips.length > 1 ? " clips" : " clip")));
@@ -5525,7 +5527,7 @@ html.is-app .ios-top-band { display: block; }
         var b = el("button", "pc mt-c" + (mt.cur && mt.cur.key === c.key ? " on" : "") + (has ? "" : " off")); b.type = "button"; b.dataset.key = c.key;
         if (mt.pick) { var on = !!mt.chosen[c.key], ck = el("span", "ck" + (on ? " on" : "")); if (on) ck.innerHTML = atIc("check", 11, null, 3); b.appendChild(ck); }
         b.appendChild(el("span", "n", String(n))); b.appendChild(el("span", "tm", fmt(matchTime(c.t.p, c.t.t)))); b.appendChild(el("span", "x", c.t.res || ""));
-        var pq = a.pats ? a.pats[c.key] || 0 : 0, sq = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); if (pq) sq.style.background = atPatColor(pq); b.appendChild(sq);
+        var pq = a.pats ? a.pats[c.key] || 0 : 0, sq = el("span", "pq" + (pq ? " on" : ""), pq ? String(pq) : ""); if (pq) sq.style.background = atPatColor(pq); sq.dataset.pq = c.key; sq.dataset.mmenu = "1"; sq.title = pq ? "Changer ou retirer le pattern" : "Choisir un pattern"; b.appendChild(sq);
         var st = !!(a.stars && a.stars[c.key]), s2 = el("span", "st"); s2.dataset.star = c.key; s2.innerHTML = atIc(st ? "star" : "staro", 15, st ? "#FFD23F" : "#8F8F8F", 1.8); s2.title = st ? "Retirer des gardés" : "Garder ce clip"; b.appendChild(s2);
         mtList.appendChild(b);
       });
@@ -5608,6 +5610,15 @@ html.is-app .ios-top-band { display: block; }
     mtVid.pause(); mtVid.removeAttribute("src"); delete mtVid.dataset.match; try { mtVid.load(); } catch (e) {}
     mtPage.hidden = false; document.documentElement.classList.add("mt-on"); mtTabOn(true); try { window.scrollTo(0, 0); } catch (e) {} mtRender(); mtList.scrollTop = 0;
   }
+  function mtClipRow(c) { var tb = tagButton(c.t); return tb ? "b:" + tb.id : "k:" + tagLabel(c.t) + "|" + (isFlag(c.t) ? "" : c.t.team); }
+  function mtPatPick(a, c, anchor) {
+    var rk = mtClipRow(c), n = rk ? atPatCount(rk) : 0, cur0 = a.pats ? a.pats[c.key] || 0 : 0, items = [];
+    function set(k) { a.pats = a.pats || {}; if (k) a.pats[c.key] = k; else delete a.pats[c.key]; touch(a); mtRender(); var cm = cur(); if (cm && cm.id === c.m.id) { try { renderLog(cm); } catch (x) {} } }
+    for (var i = 1; i <= n; i++) (function (k) { items.push([(cur0 === k ? "✓ " : "") + "Pattern " + k, function () { set(k); }]); })(i);
+    items.push([(cur0 ? "" : "✓ ") + "Aucun", function () { set(0); }]);
+    if (rk) items.push(["+ Ajouter un pattern", function () { var k = atPatAdd(rk); if (k) set(k); }]);
+    atPop(anchor, items);
+  }
   function mtTabOn(on) {
     if (mtBtn) mtBtn.classList.toggle("on", on);
     for (var i = 0; i < atLayBtns.length; i++) atLayBtns[i].classList.toggle("on", !on && atLayBtns[i].dataset.lay === at.lay);
@@ -5623,6 +5634,7 @@ html.is-app .ios-top-band { display: block; }
     if ((t = e.target.closest("[data-act='back']"))) { mt.code = null; mt.pick = false; mt.filter = "all"; mtRender(); mtList.scrollTop = 0; return; }
     if ((t = e.target.closest("[data-code]"))) { mt.code = t.dataset.code; mt.filter = "all"; mt.pick = false; mt.chosen = {}; mtRender(); mtList.scrollTop = 0; return; }
     if ((t = e.target.closest("[data-f]"))) { var f = t.dataset.f; mt.filter = /^\d+$/.test(f) ? Number(f) : f; mtRender(); return; }
+    if ((t = e.target.closest("[data-pq]"))) { var pc = mtVisible(a).filter(function (x) { return x.key === t.dataset.pq; })[0]; if (pc) mtPatPick(a, pc, t); return; }
     if ((t = e.target.closest("[data-star]"))) { var k = t.dataset.star; a.stars = a.stars || {}; if (a.stars[k]) delete a.stars[k]; else a.stars[k] = true; touch(a); mtRender(); return; }
     if ((t = e.target.closest("[data-key]"))) {
       var c = mtVisible(a).filter(function (x) { return x.key === t.dataset.key; })[0]; if (!c) return;
